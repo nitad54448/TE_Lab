@@ -5,6 +5,7 @@
   if (!app || typeof document === 'undefined') return;
   const $ = id => document.getElementById(id);
   const val = id => String($(id)?.value ?? '').trim();
+  const tesla = id => TE.shortNumber(Number(val(id)) || 0); // the rail has room for 3 digits per component
   const set = (name, text) => {
     const el = document.querySelector(`[data-summary="${name}"]`);
     if (el && el.textContent !== text) el.textContent = text;
@@ -19,7 +20,7 @@
     // The solver that will run (the inferred mode), not the selector: AC with a zero peak solves DC, and
     // a thermal AC peak makes a DC electrical drive periodic.
     const mode = val('excitationMode') === 'sweep' ? 'AC sweep' : {periodic: 'AC', steady: 'DC'}[val('mode')] ?? '';
-    set('boundaries', mode ? `${mode} · ${volume && (Number(val('magneticFieldX')) || Number(val('magneticFieldY'))) ? `B (${['magneticFieldX', 'magneticFieldY', 'magneticField'].map(id => val(id) || 0).join(', ')})` : `Bz ${val('magneticField') || 0}`} T` : '');
+    set('boundaries', mode ? `${mode} · ${volume && (Number(val('magneticFieldX')) || Number(val('magneticFieldY'))) ? `B (${['magneticFieldX', 'magneticFieldY', 'magneticField'].map(tesla).join(', ')})` : `Bz ${tesla('magneticField')}`} T` : '');
     set('solver', $('solverMethod')?.textContent.trim() ?? '');
     const state = $('badge')?.textContent.trim().toLowerCase() ?? '';
     set('results', !app.result ? 'no result yet' : (!state || state === 'ready') ? 'result shown' : state);

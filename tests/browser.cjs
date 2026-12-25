@@ -324,7 +324,7 @@ async function until(fn, label, ms = 20000) {
     const geometry = ['geometryDomain', 'geometryMesh'], boundaries = ['boundariesElectrodes', 'boundariesField', 'boundariesThermal'];
     const press = async (k, modifiers = 0) => { await sub.command('Input.dispatchKeyEvent', {type: 'keyDown', key: k, modifiers}); await delay(50); };
     assert.deepEqual(await state('geometry'), only(geometry, 'geometryDomain'));
-    assert(await at2(`document.getElementById('geometryMesh').textContent.includes('The maximum is 25 000 nodes for planar DC models, 500 000 for DC volumes and 6400 for AC models.') && [...document.querySelectorAll('[data-limit]')].every(e => e.textContent)`));
+    assert(await at2(`document.getElementById('geometryMesh').textContent.includes('The maximum is 25\u00a0000 nodes for planar DC models, 500\u00a0000 for DC volumes and 6400 for AC models.') && [...document.querySelectorAll('[data-limit]')].every(e => e.textContent)`));
     await sub.click('#subtab-geometryDomain'); await press('ArrowRight');
     assert.deepEqual(await state('geometry'), only(geometry, 'geometryMesh'));
     assert.equal(await at2('document.activeElement.id'), 'subtab-geometryMesh');
@@ -503,6 +503,14 @@ async function until(fn, label, ms = 20000) {
     // The Solver step: the method and its settings first, the numerical model below them, on one page.
     await see(`TEApp.tab('solver')`);
     assert(await see(`(() => { const [method, model] = ['solverMethod', 'solverModel'].map(id => document.getElementById(id)); return !document.querySelector('#solver [role=tab]') && method.checkVisibility() && model.checkVisibility() && method.getBoundingClientRect().bottom <= model.getBoundingClientRect().top; })()`));
+    // Panels and texts take the whole width of the page, and a value of the results stays on one line.
+    const width = name => see(`(() => { const p = document.getElementById('${name}'); return [...p.querySelectorAll('.card, .note, .info-block, .legend-note, .solver-method, .equation')].filter(e => e.checkVisibility() && getComputedStyle(e.parentElement).display === 'block')
+      .filter(e => { const s = getComputedStyle(e.parentElement); return e.getBoundingClientRect().width < e.parentElement.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - 1; }).map(e => e.id || e.className); })()`);
+    assert.deepEqual(await width('solver'), []);
+    await see(`(async () => { document.getElementById('preset').value = 'planar-hall'; await TEApp.loadPreset(); TEApp.runSimulation(); while (TEApp.busy || TEApp.worker) await new Promise(r => setTimeout(r, 20)); TEApp.tab('results'); })()`);
+    assert.equal(await see(`(() => { const e = document.querySelector('#tab-boundaries small'); return e.scrollWidth > e.clientWidth ? 'cut: ' + e.textContent : e.textContent; })()`), 'DC · B (0.354, 0.354, 0) T');
+    assert.deepEqual(await width('results'), []);
+    assert(await see(`[...document.querySelectorAll('.metrics strong')].every(e => e.checkVisibility() && e.getClientRects().length === 1 && e.getBoundingClientRect().height < 1.5 * parseFloat(getComputedStyle(e).fontSize))`), 'values on one line');
     // Projects: save and import give back the model, the results, the view and the Bode settings, and leave nothing of the model before.
     await see(`globalThis.confirm = () => true; globalThis.pass = async (name, before) => {
       const $ = id => document.getElementById(id), set = (id, v) => { $(id).value = v; for (const t of ['input', 'change']) $(id).dispatchEvent(new Event(t, {bubbles: true})); };

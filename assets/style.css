@@ -375,17 +375,18 @@ label:has(> input:disabled), label:has(> select:disabled) { color: var(--disable
 .card > h2 { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
 .card-head p, .section-head p, .sub { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
 .subpanel > .sub { margin: 0 0 12px; }
-#solver > .card { max-width: 900px; }
 #solverModel { padding-top: 20px; border-top: 1px solid var(--line-strong); }
 #solver > .card > h2 { padding-bottom: 0; border-bottom: 0; }
+#periodicSettings .grid2 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 #solverModel .equation { margin-top: 0; }
 .toolbar-buttons { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .two-col { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(340px, 1fr); gap: 28px; align-items: start; }
 .card { min-width: 0; margin: 0 0 24px; padding: 0; background: none; border: 0; }
 .card:last-child { margin-bottom: 0; }
 .tag { padding: 1px 8px; border: 1px solid var(--line-strong); color: var(--text-2); font: 12px var(--font-mono); }
-.note { max-width: 74ch; margin-top: 12px; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.info-block { margin-top: 14px; padding: 12px 0 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; max-width: 74ch; }
+/* Texts take the whole width of their panel. */
+.note { margin-top: 12px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.info-block { margin-top: 14px; padding: 12px 0 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .info-block b { color: var(--text-2); font-weight: 600; font-size: 12.5px; }
 .info-block p { margin: 4px 0 0; line-height: 1.6; }
 .probe-note { margin: 14px 0 0 !important; }
@@ -404,7 +405,7 @@ label:has(> input:disabled), label:has(> select:disabled) { color: var(--disable
 .paint-pick select { width: 260px; max-width: 100%; padding-left: 28px; }
 .paint-pick i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
 .swatch i, .paint-pick i { width: 10px; height: 10px; background: var(--swatch); border: 1px solid color-mix(in srgb, var(--swatch) 55%, var(--text)); }
-.legend-note { margin-top: 10px; color: var(--muted); font-size: 11.5px; line-height: 1.5; max-width: 74ch; }
+.legend-note { margin-top: 10px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
 .probe-readout { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font: 12px var(--font-mono); color: var(--text-2); }
 
 /* Tabs inside a workflow step */
@@ -464,19 +465,19 @@ summary { padding: 9px 0; font-weight: 600; color: var(--text-2); cursor: pointe
 summary:hover { color: var(--text); }
 summary:focus-visible { outline-offset: -2px; }
 details[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 10px; }
-details .note { max-width: 78ch; }
 details h3 { margin-top: 16px; }
 
 /* Results */
 #results { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
 #results > .note { margin: 0 0 10px; }
 #results > .card { margin-top: 14px; }
-.metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 14px; border: 1px solid var(--line); background: var(--panel); }
+/* A tile is as wide as its value needs, and the tiles share the rest; the small texts wrap within that width. */
+.metrics { display: grid; grid-template-columns: repeat(5, minmax(0, auto)); margin-bottom: 14px; border: 1px solid var(--line); background: var(--panel); }
 .metrics article { min-width: 0; padding: 10px 14px 11px; border-left: 1px solid var(--line); }
 .metrics article:first-child { border-left: 0; }
 .metrics span { display: block; color: var(--muted); font-size: 11.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .metrics strong { display: block; margin: 3px 0 1px; color: var(--text); font: 600 17px var(--font-mono); font-variant-numeric: tabular-nums; }
-.metrics small { color: var(--muted); font-size: 11.5px; }
+.metrics small { display: block; width: 0; min-width: 100%; color: var(--muted); font-size: 11.5px; }
 .field-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .field-controls select { width: auto; margin: 0; }
 .field-controls label { display: flex; align-items: center; gap: 8px; }
@@ -525,7 +526,7 @@ tbody tr:hover { background: var(--inset-bg); }
    RESPONSIVE
    ========================================================================== */
 @media (max-width: 1180px) {
-  .metrics { grid-template-columns: repeat(3, 1fr); }
+  .metrics { grid-template-columns: repeat(3, minmax(0, auto)); }
   .metrics article { border-top: 1px solid var(--line); }
   .two-col, .map-row:has(> .view3d:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
 }

@@ -2,7 +2,7 @@
   'use strict';
   const {limits: LIMITS, physics: PHYSICS, sweep: SWEEP, resolution: RESOLUTION} = TE.defaults;
   // Limits shown by the page: the choices and ranges of the inputs, and the figures quoted in its notes
-  // (<span data-limit="nodes.steady">), with a space between thousands in long numbers.
+  // (<span data-limit="nodes.steady">), with a no-break space between thousands in long numbers.
   app.showLimits = function showLimits() {
     app.$('samples').innerHTML = LIMITS.samplesPerPeriod.options.map(n => `<option>${n}</option>`).join('');
     for (const [id, range] of [['maxPeriods', LIMITS.cycles], ['sweepPoints', LIMITS.sweepPoints]]) {
@@ -11,7 +11,7 @@
     }
     document.querySelectorAll('[data-limit]').forEach(e => {
       const value = e.dataset.limit.split('.').reduce((v, key) => v[key], LIMITS);
-      e.textContent = value < TE.defaults.display.number.inputPlainMaximum ? String(value) : String(value).replace(/\B(?=(\d{3})+$)/g, ' ');
+      e.textContent = value < TE.defaults.display.number.inputPlainMaximum ? String(value) : String(value).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
     });
   };
   app.showLimits();
