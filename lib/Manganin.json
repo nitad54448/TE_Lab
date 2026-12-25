@@ -1,0 +1,49 @@
+{
+  "format": "TE_2D_material",
+  "version": 1,
+  "referenceTemperature": 300,
+  "units": {
+    "rho": "kg/m^3",
+    "Cp": "J/(kg K)",
+    "k": "W/(m K)",
+    "sigma": "S/m",
+    "alpha": "V/K",
+    "beta": "1/K",
+    "alphaSlope": "V/K^2",
+    "hall": "m^3/C",
+    "nernst": "V/(K T)",
+    "righiLeduc": "1/T",
+    "magnetoresistance": "1/T^2"
+  },
+  "category": "Alloys",
+  "material": {
+    "name": "Manganin (CuMnNi)",
+    "rho": 8400,
+    "Cp": 410,
+    "k": 22,
+    "sigma": 2325550,
+    "alpha": 8.3e-7,
+    "beta": 0.000002,
+    "alphaSlope": 0,
+    "color": "#b98d5e",
+    "hall": 0,
+    "nernst": 0,
+    "righiLeduc": 0,
+    "magnetoresistance": 0
+  },
+  "notes": "Copper-manganese-nickel precision-resistor alloy. Resistivity 43 uOhm cm at 20 °C with a practically zero temperature coefficient (within 10 ppm/K). alpha = -1.0 uV/K against copper plus +1.83 uV/K for copper. Density, Cp and k are held constant; alphaSlope = 0 is an assumption. Magnetic (3D): no checked Hall coefficient was found for this alloy, so hall, nernst, righiLeduc and magnetoresistance = 0 switch the effects off; they are not measured zeros. Enter measured values before using it in a magnetic field.",
+  "sources": [
+    {
+      "url": "https://www.isabellenhuette.com/hubfs/Files/Data-sheets/LE/Resistor/MANGANIN.pdf",
+      "properties": "Density, Cp, k, resistivity, temperature coefficient and emf against copper."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Electrical_resistivity_and_conductivity",
+      "properties": "Resistivity and temperature coefficient at 20 °C."
+    },
+    {
+      "url": "https://patents.google.com/patent/US8696989B2/en",
+      "properties": "Table 1: Seebeck coefficient of copper (+1.83 uV/K) or platinum (-5.28 uV/K), used to convert to absolute values."
+    }
+  ]
+}

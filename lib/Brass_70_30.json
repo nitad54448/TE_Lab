@@ -1,0 +1,53 @@
+{
+  "format": "TE_2D_material",
+  "version": 1,
+  "referenceTemperature": 300,
+  "units": {
+    "rho": "kg/m^3",
+    "Cp": "J/(kg K)",
+    "k": "W/(m K)",
+    "sigma": "S/m",
+    "alpha": "V/K",
+    "beta": "1/K",
+    "alphaSlope": "V/K^2",
+    "hall": "m^3/C",
+    "nernst": "V/(K T)",
+    "righiLeduc": "1/T",
+    "magnetoresistance": "1/T^2"
+  },
+  "category": "Alloys",
+  "material": {
+    "name": "Brass (70Cu-30Zn)",
+    "rho": 8530,
+    "Cp": 377,
+    "k": 121,
+    "sigma": 16074800,
+    "alpha": 7.2e-7,
+    "beta": 0.001485,
+    "alphaSlope": 0,
+    "color": "#d9c36a",
+    "hall": 0,
+    "nernst": 0,
+    "righiLeduc": 0,
+    "magnetoresistance": 0
+  },
+  "notes": "Cartridge brass C26000, annealed. Conductivity 28 % IACS at 20 °C, rebased to 300 K with the manufacturer's mean coefficient 0.0015 1/K (0-300 °C). k = 70 Btu/(ft h °F). alpha = +6.0 uV/K against platinum (yellow brass, 0-100 °C) plus -5.28 uV/K for platinum: small and approximate. Density, Cp and k are held constant; alphaSlope = 0 is an assumption. Magnetic (3D): no checked Hall coefficient was found for this alloy, so hall, nernst, righiLeduc and magnetoresistance = 0 switch the effects off; they are not measured zeros. Enter measured values before using it in a magnetic field.",
+  "sources": [
+    {
+      "url": "https://alloys.copper.org/alloy/C26000",
+      "properties": "Density, Cp, k and electrical conductivity at 20 °C."
+    },
+    {
+      "url": "https://www.wieland.com/hu/content/download/12542/file/M30_RP_EN.pdf",
+      "properties": "CuZn30: temperature coefficient of resistance; Cp and conductivity as a cross-check."
+    },
+    {
+      "url": "https://commons.princeton.edu/josephhenry/wp-content/uploads/sites/71/2019/08/Table-of-Seebeck-Coefficients-JH.pdf",
+      "properties": "Yellow brass against platinum."
+    },
+    {
+      "url": "https://patents.google.com/patent/US8696989B2/en",
+      "properties": "Table 1: Seebeck coefficient of copper (+1.83 uV/K) or platinum (-5.28 uV/K), used to convert to absolute values."
+    }
+  ]
+}

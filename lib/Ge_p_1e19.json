@@ -1,0 +1,57 @@
+{
+  "format": "TE_2D_material",
+  "version": 1,
+  "referenceTemperature": 300,
+  "units": {
+    "rho": "kg/m^3",
+    "Cp": "J/(kg K)",
+    "k": "W/(m K)",
+    "sigma": "S/m",
+    "alpha": "V/K",
+    "beta": "1/K",
+    "alphaSlope": "V/K^2",
+    "hall": "m^3/C",
+    "nernst": "V/(K T)",
+    "righiLeduc": "1/T",
+    "magnetoresistance": "1/T^2"
+  },
+  "category": "Semiconductors",
+  "material": {
+    "name": "Ge p-type, 1e19 cm-3",
+    "rho": 5323,
+    "Cp": 310,
+    "k": 58,
+    "sigma": 43259.0,
+    "alpha": 0.00028,
+    "beta": 0,
+    "alphaSlope": 2e-07,
+    "hall": 6.242e-07,
+    "nernst": 1.11e-06,
+    "righiLeduc": 0.000117,
+    "magnetoresistance": 0.000122,
+    "color": "#9e5f7f"
+  },
+  "notes": "Model preset: p-type Ge with 1e+19 acceptors/cm^3, fully ionized, at 300 K. rho, Cp and k are the Ioffe room-temperature values (k is for pure Ge; the crystal of Ohishi et al. (2016) with this doping has 54 W/(m K) at 296 K, 7 % less). Mobility 270 cm^2/Vs from measured curves: the Ioffe resistivity curve of p-type Ge gives 265 and its hole Hall mobility curve 271 at this doping; sigma = n e mu. alpha and alphaSlope are measured and include phonon drag: the gallium-doped crystal of Ohishi et al. (2016) with 1.0e19 holes/cm^3 has 0.28 mV/K, and that of Geballe and Hull (1954) with 7.1e18 acceptors/cm^3, 0.30 mV/K, leads to 0.26 to 0.27 mV/K. Their slopes lie between 0.1 and 0.3 uV/K^2 from 180 to 430 K. Polycrystalline films have a smaller alpha, about 0.19 mV/K at this doping (Ozawa et al. 2021). beta = 0 is a simplification: the resistivity of the crystal of Ohishi et al. rises by about 0.2 % per kelvin above 310 K. Magnetic (3D): hall = +1/(n e) (Hall factor 1). nernst, magnetoresistance and righiLeduc are estimates from the single-parabolic-band Boltzmann model with Fermi-Dirac statistics and acoustic-phonon scattering (tau proportional to E^-1/2) at the reduced Fermi level of this doping, 1.38: Hall factor 1.09, Hall mobility 295 cm^2/Vs; nernst = (kB/e)*mu_H*[<tau x>/<tau> - <tau^2 x>/<tau^2>] = 1.11e-06 V/(K T); magnetoresistance = 0.000122 1/T^2; righiLeduc = (kappa_e/kappa)*mu_H = 0.000117 1/T with kappa_e = L*sigma*T, L = 1.77e-08 W Ohm/K^2. Signs follow E_y = N*B*dT/dx, the historical 'Gerlach' convention, in which bismuth is negative; the 'vortex' convention used for superconductors has the opposite sign. These are order-of-magnitude estimates: multiple anisotropic valleys and mixed scattering change them; at this doping ionized-impurity scattering limits the mobility and would make the Nernst coefficient smaller or negative, so its value mainly indicates the magnitude. Replace them with measured values when available.",
+  "sources": [
+    {
+      "url": "https://www.ioffe.ru/SVA/NSM/Semicond/Ge/",
+      "properties": "Ioffe NSM archive, Ge basic and thermal parameters at 300 K: density 5.3234 g/cm^3, specific heat 0.31 J/(g K), thermal conductivity 0.58 W/(cm K), Nc = 1.0e19 and Nv = 5.0e18 cm^-3."
+    },
+    {
+      "url": "https://www.ioffe.ru/SVA/NSM/Semicond/Ge/electric.html",
+      "properties": "Electron Hall mobility 3900/(1 + N*1e-17)^(1/2) cm^2/Vs (Hilsum 1974); lattice mobilities 4.9e7*T^-1.66 (electrons) and 1.05e9*T^-2.33 (holes) cm^2/Vs; limits 3900 and 1900 cm^2/Vs; curves of resistivity and of hole Hall mobility against doping."
+    },
+    {
+      "url": "https://doi.org/10.7567/JJAP.55.051301",
+      "properties": "Ohishi et al., Jpn. J. Appl. Phys. 55, 051301 (2016), Figs. 1 and 2: gallium-doped crystal with 1.0e19 holes/cm^3, alpha from 307 to 817 K, resistivity from 311 K and k from 296 K. Values from the Starrydata collection, doi.org/10.6084/m9.figshare.30747185."
+    },
+    {
+      "url": "https://doi.org/10.1103/PhysRev.94.1134",
+      "properties": "Geballe and Hull, Phys. Rev. 94, 1134 (1954), Table I and Fig. 2: gallium-doped crystal with 7.1e18 acceptors/cm^3 from 184 to 304 K. The value at 300 K is also in Fig. 4.4 of doi.org/10.14945/00024293, marked as a reported value."
+    },
+    {
+      "url": "https://doi.org/10.11470/jsapmeeting.2021.2.0_1793",
+      "properties": "Ozawa, Imajo, Suemasu and Toko, 82nd JSAP Autumn Meeting (2021), abstract 10p-N406-1, Fig. 4: polycrystalline gallium-doped films at room temperature."
+    }
+  ]
+}

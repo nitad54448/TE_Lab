@@ -1,0 +1,65 @@
+{
+  "format": "TE_2D_material",
+  "version": 1,
+  "referenceTemperature": 300,
+  "units": {
+    "rho": "kg/m^3",
+    "Cp": "J/(kg K)",
+    "k": "W/(m K)",
+    "sigma": "S/m",
+    "alpha": "V/K",
+    "beta": "1/K",
+    "alphaSlope": "V/K^2",
+    "hall": "m^3/C",
+    "nernst": "V/(K T)",
+    "righiLeduc": "1/T",
+    "magnetoresistance": "1/T^2"
+  },
+  "category": "Semiconductors",
+  "material": {
+    "name": "Ge n-type, 1e19 cm-3",
+    "rho": 5323,
+    "Cp": 310,
+    "k": 58,
+    "sigma": 62175.0,
+    "alpha": -0.000315,
+    "beta": 0,
+    "alphaSlope": -2.5e-07,
+    "hall": -6.242e-07,
+    "nernst": 1.76e-06,
+    "righiLeduc": -0.000231,
+    "magnetoresistance": 0.000363,
+    "color": "#6f9e5f"
+  },
+  "notes": "Model preset: n-type Ge with 1e+19 donors/cm^3, fully ionized, at 300 K. rho, Cp and k are the Ioffe room-temperature values (k is for pure Ge; heavy doping lowers k by tens of percent, not included). Mobility 388.1 cm^2/Vs from the Ioffe/Hilsum electron Hall mobility formula; sigma = n e mu. alpha is measured and includes phonon drag: crystals with 2.3e18 donors/cm^3, -0.46 mV/K (Geballe and Hull 1954), and with 1.1e19 donors/cm^3, -0.31 mV/K (Amith 1965), interpolated in the logarithm of the doping, give -0.32 mV/K. No measurement of a crystal with this doping at several temperatures was found: alphaSlope is interpolated in the logarithm of the doping between the first crystal, whose alpha does not change from 200 to 300 K, and the nearest epitaxial film, Ge-Si-Sn with 2e19 electrons/cm^3 and -0.36 uV/K^2 (Kurosawa 2024). Films of Ge-Sn and Ge with 3.5e19 and 5e19 electrons/cm^3, -0.24 to -0.37 uV/K^2 (Kurosawa et al. 2026), lead to about -0.15 uV/K^2: the slope is uncertain by about 0.2 uV/K^2. Polycrystalline films have a smaller alpha, about -0.23 mV/K at this doping (Ozawa et al. 2021). beta = 0: the impurity-limited mobility changes little near 300 K. Magnetic (3D): hall = -1/(n e) (Hall factor 1). nernst, magnetoresistance and righiLeduc are estimates from the single-parabolic-band Boltzmann model with Fermi-Dirac statistics and acoustic-phonon scattering (tau proportional to E^-1/2) at the reduced Fermi level of this doping, 0.35: Hall factor 1.13, Hall mobility 437 cm^2/Vs; nernst = (kB/e)*mu_H*[<tau x>/<tau> - <tau^2 x>/<tau^2>] = 1.76e-06 V/(K T); magnetoresistance = 0.000363 1/T^2; righiLeduc = (kappa_e/kappa)*mu_H = -0.000231 1/T with kappa_e = L*sigma*T, L = 1.65e-08 W Ohm/K^2. Signs follow E_y = N*B*dT/dx, the historical 'Gerlach' convention, in which bismuth is negative; the 'vortex' convention used for superconductors has the opposite sign. These are order-of-magnitude estimates: multiple anisotropic valleys and mixed scattering change them; at this doping ionized-impurity scattering limits the mobility and would make the Nernst coefficient smaller or negative, so its value mainly indicates the magnitude. Replace them with measured values when available.",
+  "sources": [
+    {
+      "url": "https://www.ioffe.ru/SVA/NSM/Semicond/Ge/",
+      "properties": "Ioffe NSM archive, Ge basic and thermal parameters at 300 K: density 5.3234 g/cm^3, specific heat 0.31 J/(g K), thermal conductivity 0.58 W/(cm K), Nc = 1.0e19 and Nv = 5.0e18 cm^-3."
+    },
+    {
+      "url": "https://www.ioffe.ru/SVA/NSM/Semicond/Ge/electric.html",
+      "properties": "Electron Hall mobility 3900/(1 + N*1e-17)^(1/2) cm^2/Vs (Hilsum 1974); lattice mobilities 4.9e7*T^-1.66 (electrons) and 1.05e9*T^-2.33 (holes) cm^2/Vs; limits 3900 and 1900 cm^2/Vs."
+    },
+    {
+      "url": "https://doi.org/10.1103/PhysRev.139.A1624",
+      "properties": "Amith, Phys. Rev. 139, A1624 (1965): crystal with 1.1e19 donors/cm^3 at 295 K, read from the plot in arXiv:1911.12149, Fig. 4c."
+    },
+    {
+      "url": "https://doi.org/10.1103/PhysRev.94.1134",
+      "properties": "Geballe and Hull, Phys. Rev. 94, 1134 (1954), Table I and Fig. 3: crystal with 2.3e18 donors/cm^3 from 152 to 304 K."
+    },
+    {
+      "url": "https://kaken.nii.ac.jp/file/KAKENHI-PROJECT-21H01366/21H01366seika.pdf",
+      "properties": "Kurosawa, final report of the project KAKENHI 21H01366 (2024), Fig. 2: epitaxial Ge-Si-Sn film with 2e19 electrons/cm^3 from 140 to 300 K."
+    },
+    {
+      "url": "https://doi.org/10.60893/figshare.apl.33048140.v1",
+      "properties": "Kurosawa et al., Appl. Phys. Lett. 129, 062102 (2026), doi.org/10.1063/5.0346412, supplement, Fig. 1: epitaxial films of Ge with 5e19 and of Ge-Sn with 3.5e19 electrons/cm^3 from 150 to 300 K."
+    },
+    {
+      "url": "https://doi.org/10.11470/jsapmeeting.2021.2.0_1793",
+      "properties": "Ozawa, Imajo, Suemasu and Toko, 82nd JSAP Autumn Meeting (2021), abstract 10p-N406-1, Fig. 4: polycrystalline phosphorus-doped films at room temperature."
+    }
+  ]
+}

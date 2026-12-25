@@ -1,0 +1,45 @@
+{
+  "format": "TE_2D_material",
+  "version": 1,
+  "referenceTemperature": 300,
+  "units": {
+    "rho": "kg/m^3",
+    "Cp": "J/(kg K)",
+    "k": "W/(m K)",
+    "sigma": "S/m",
+    "alpha": "V/K",
+    "beta": "1/K",
+    "alphaSlope": "V/K^2",
+    "hall": "m^3/C",
+    "nernst": "V/(K T)",
+    "righiLeduc": "1/T",
+    "magnetoresistance": "1/T^2"
+  },
+  "category": "Insulators",
+  "material": {
+    "name": "FR-4 (circuit board)",
+    "rho": 1850,
+    "Cp": 1000,
+    "k": 0.3,
+    "sigma": 1e-12,
+    "alpha": 0,
+    "beta": 0,
+    "alphaSlope": 0,
+    "color": "#5f9a5c",
+    "hall": 0,
+    "nernst": 0,
+    "righiLeduc": 0,
+    "magnetoresistance": 0
+  },
+  "notes": "Glass-epoxy laminate without copper. k is the through-plane value (0.29-0.34 W/(m K)); in the plane of the board it is about three times larger (0.8-1.1 W/(m K)), which this isotropic model does not describe. Cp is that of the similar laminate G-10 CR (NIST fit at 300 K). sigma = 1e-12 S/m is a representative value and behaves as an ideal electrical insulator in this app. Density, Cp and k are held constant. alpha, beta and alphaSlope = 0 are modeling assumptions. Magnetic (3D): hall, nernst, righiLeduc and magnetoresistance = 0: an insulator carries no current, so these coefficients have no effect.",
+  "sources": [
+    {
+      "url": "https://en.wikipedia.org/wiki/FR-4",
+      "properties": "Density and k in both directions."
+    },
+    {
+      "url": "https://trc.nist.gov/cryogenics/materials/G-10%20CR%20Fiberglass%20Epoxy/G10CRFiberglassEpoxy_rev.htm",
+      "properties": "G-10 CR: Cp fit, 4-300 K."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "format": "TE_2D_material",
+  "version": 1,
+  "referenceTemperature": 300,
+  "units": {
+    "rho": "kg/m^3",
+    "Cp": "J/(kg K)",
+    "k": "W/(m K)",
+    "sigma": "S/m",
+    "alpha": "V/K",
+    "beta": "1/K",
+    "alphaSlope": "V/K^2",
+    "hall": "m^3/C",
+    "nernst": "V/(K T)",
+    "righiLeduc": "1/T",
+    "magnetoresistance": "1/T^2"
+  },
+  "category": "Alloys",
+  "material": {
+    "name": "Solder (Sn63Pb37)",
+    "rho": 8400,
+    "Cp": 191,
+    "k": 50,
+    "sigma": 6703690,
+    "alpha": -0.000003,
+    "beta": 0.004083,
+    "alphaSlope": 0,
+    "color": "#a2a79a",
+    "hall": 0,
+    "nernst": 0,
+    "righiLeduc": 0,
+    "magnetoresistance": 0
+  },
+  "notes": "Eutectic tin-lead solder. Cp is the mass-weighted mean of the Tin and Lead presets. The temperature coefficient (0.0042 1/K) is an estimate from the two metals, which stay separate phases in the eutectic. alpha = -3 uV/K is an approximate room-temperature value for tin-lead solder of unspecified composition. Density, Cp and k are held constant; alphaSlope = 0 is an assumption. Magnetic (3D): no checked Hall coefficient was found for this alloy, so hall, nernst, righiLeduc and magnetoresistance = 0 switch the effects off; they are not measured zeros. Enter measured values before using it in a magnetic field.",
+  "sources": [
+    {
+      "url": "https://res.cloudinary.com/iwh/image/upload/q_auto,g_center/assets/1/26/MG_Chemicals_63-37_Rosin_Core_Solder_-_Technical_Data_Sheet.pdf",
+      "properties": "Density, k and resistivity."
+    },
+    {
+      "url": "https://doi.org/10.1117/12.675092",
+      "properties": "Seebeck coefficient of typical tin-lead solder at room temperature (from the abstract)."
+    }
+  ]
+}

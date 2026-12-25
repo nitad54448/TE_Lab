@@ -1,0 +1,45 @@
+{
+  "format": "TE_2D_material",
+  "version": 1,
+  "referenceTemperature": 300,
+  "units": {
+    "rho": "kg/m^3",
+    "Cp": "J/(kg K)",
+    "k": "W/(m K)",
+    "sigma": "S/m",
+    "alpha": "V/K",
+    "beta": "1/K",
+    "alphaSlope": "V/K^2",
+    "hall": "m^3/C",
+    "nernst": "V/(K T)",
+    "righiLeduc": "1/T",
+    "magnetoresistance": "1/T^2"
+  },
+  "category": "Insulators",
+  "material": {
+    "name": "Borosilicate glass",
+    "rho": 2230,
+    "Cp": 830,
+    "k": 1.2,
+    "sigma": 1e-12,
+    "alpha": 0,
+    "beta": 0,
+    "alphaSlope": 0,
+    "color": "#9fcfc4",
+    "hall": 0,
+    "nernst": 0,
+    "righiLeduc": 0,
+    "magnetoresistance": 0
+  },
+  "notes": "Float borosilicate glass of the 3.3 type. k is given at 90 °C and Cp as the mean over 20-100 °C. The resistivity of glass at room temperature is of order 1e11-1e15 ohm m; sigma = 1e-12 S/m is a representative value and behaves as an ideal electrical insulator in this app. Density, Cp and k are held constant. alpha, beta and alphaSlope = 0 are modeling assumptions. Magnetic (3D): hall, nernst, righiLeduc and magnetoresistance = 0: an insulator carries no current, so these coefficients have no effect.",
+  "sources": [
+    {
+      "url": "https://www.schott.com/en-us/products/borofloat/technical-details",
+      "properties": "BOROFLOAT 33: density, k and specific heat."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Electrical_resistivity_and_conductivity",
+      "properties": "Resistivity of glass."
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "format": "TE_2D_material",
+  "version": 1,
+  "referenceTemperature": 300,
+  "units": {
+    "rho": "kg/m^3",
+    "Cp": "J/(kg K)",
+    "k": "W/(m K)",
+    "sigma": "S/m",
+    "alpha": "V/K",
+    "beta": "1/K",
+    "alphaSlope": "V/K^2",
+    "hall": "m^3/C",
+    "nernst": "V/(K T)",
+    "righiLeduc": "1/T",
+    "magnetoresistance": "1/T^2"
+  },
+  "category": "Metals",
+  "material": {
+    "name": "Molybdenum",
+    "rho": 10220,
+    "Cp": 251,
+    "k": 138,
+    "sigma": 17075800,
+    "alpha": 0.00000472,
+    "beta": 0.00389507,
+    "alphaSlope": 0,
+    "color": "#7fa0a8",
+    "hall": 1.26e-10,
+    "nernst": 0,
+    "righiLeduc": 0.002152,
+    "magnetoresistance": 0.00000463
+  },
+  "notes": "Approximate bulk room-temperature preset. Resistivity 5.7 uOhm cm at 20 °C with the supplier's mean 0-100 °C temperature coefficient (0.00435 1/K, referred to 0 °C), taken as a linear law and rebased to 300 K. Density, Cp and k are held constant. alpha = 10 uV/K against platinum (room temperature) plus -5.28 uV/K for platinum; alphaSlope = 0 is an assumption. Not a wide-temperature or thin-film fit. Magnetic (3D): hall is the tabulated room-temperature value. righiLeduc = sigma*hall (Wiedemann-Franz law for the Hall components). magnetoresistance = (sigma*hall)^2, a Kohler-scale order-of-magnitude upper bound. nernst = 0: negligible, of order 1e-9 V/(K T).",
+  "sources": [
+    {
+      "url": "https://www.goodfellow.com/global/molybdenum-foil-group",
+      "properties": "rho, Cp, k, resistivity at 20 °C, temperature coefficient (0-100 °C)."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Seebeck_coefficient",
+      "properties": "Room-temperature Seebeck coefficient relative to platinum."
+    },
+    {
+      "url": "https://patents.google.com/patent/US8696989B2/en",
+      "properties": "Table 1: Seebeck coefficient of platinum, -5.28 uV/K, used to convert to absolute values."
+    },
+    {
+      "url": "https://web.archive.org/web/20141221212222/http://it.stlawu.edu/~koon/HallTable.html",
+      "properties": "D. W. Koon, room-temperature Hall coefficients of the elements (Hurd, 1972, column)."
+    },
+    {
+      "url": "https://doi.org/10.1103/PhysRevLett.84.2219",
+      "properties": "Zhang et al. (2000): the Wiedemann-Franz law holds for the Hall components in copper, the basis of the Righi-Leduc estimate S = sigma*R_H."
+    }
+  ]
+}

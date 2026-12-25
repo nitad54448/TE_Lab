@@ -1,0 +1,49 @@
+{
+  "format": "TE_2D_material",
+  "version": 1,
+  "referenceTemperature": 300,
+  "units": {
+    "rho": "kg/m^3",
+    "Cp": "J/(kg K)",
+    "k": "W/(m K)",
+    "sigma": "S/m",
+    "alpha": "V/K",
+    "beta": "1/K",
+    "alphaSlope": "V/K^2",
+    "hall": "m^3/C",
+    "nernst": "V/(K T)",
+    "righiLeduc": "1/T",
+    "magnetoresistance": "1/T^2"
+  },
+  "category": "Insulators",
+  "material": {
+    "name": "PTFE (Teflon)",
+    "rho": 2200,
+    "Cp": 1030,
+    "k": 0.273,
+    "sigma": 1e-14,
+    "alpha": 0,
+    "beta": 0,
+    "alphaSlope": 0,
+    "color": "#e6e9ee",
+    "hall": 0,
+    "nernst": 0,
+    "righiLeduc": 0,
+    "magnetoresistance": 0
+  },
+  "notes": "Polytetrafluoroethylene. k and Cp are the NIST fits evaluated at 300 K. The volume resistivity is above 1e18 ohm cm: sigma = 1e-14 S/m is an upper bound; any value this small behaves as an ideal electrical insulator in this app. A phase transition near 19 °C raises the apparent Cp around that temperature, which a constant does not describe. Density, Cp and k are held constant. alpha, beta and alphaSlope = 0 are modeling assumptions. Magnetic (3D): hall, nernst, righiLeduc and magnetoresistance = 0: an insulator carries no current, so these coefficients have no effect.",
+  "sources": [
+    {
+      "url": "https://trc.nist.gov/cryogenics/materials/Teflon/Teflon_rev.htm",
+      "properties": "k and Cp fits, 4-300 K."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Polytetrafluoroethylene",
+      "properties": "Density."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Electrical_resistivity_and_conductivity",
+      "properties": "Resistivity of PTFE."
+    }
+  ]
+}

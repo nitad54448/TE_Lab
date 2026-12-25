@@ -1,0 +1,49 @@
+{
+  "format": "TE_2D_material",
+  "version": 1,
+  "referenceTemperature": 300,
+  "units": {
+    "rho": "kg/m^3",
+    "Cp": "J/(kg K)",
+    "k": "W/(m K)",
+    "sigma": "S/m",
+    "alpha": "V/K",
+    "beta": "1/K",
+    "alphaSlope": "V/K^2",
+    "hall": "m^3/C",
+    "nernst": "V/(K T)",
+    "righiLeduc": "1/T",
+    "magnetoresistance": "1/T^2"
+  },
+  "category": "Alloys",
+  "material": {
+    "name": "Nichrome (80Ni-20Cr)",
+    "rho": 8300,
+    "Cp": 420,
+    "k": 15,
+    "sigma": 925292,
+    "alpha": 0.00000583,
+    "beta": 0.00009993,
+    "alphaSlope": 0,
+    "color": "#8a7f9c",
+    "hall": 0,
+    "nernst": 0,
+    "righiLeduc": 0,
+    "magnetoresistance": 0
+  },
+  "notes": "Heating-element and resistor alloy. Resistivity 108 uOhm cm at 20 °C; temperature coefficient 0.0001 1/K, the middle of the specified +50 to +150 ppm/K. alpha = +4.0 uV/K against copper plus +1.83 uV/K for copper. Published values differ (about +20 uV/K in general tables), because the coefficient depends on composition and heat treatment. Density, Cp and k are held constant; alphaSlope = 0 is an assumption. Magnetic (3D): no checked Hall coefficient was found for this alloy, so hall, nernst, righiLeduc and magnetoresistance = 0 switch the effects off; they are not measured zeros. Enter measured values before using it in a magnetic field.",
+  "sources": [
+    {
+      "url": "https://www.isabellenhuette.com/hubfs/Files/Data-sheets/LE/Resistor/ISA-CHROM_80.pdf",
+      "properties": "Density, Cp, k, resistivity, temperature coefficient and emf against copper."
+    },
+    {
+      "url": "https://patents.google.com/patent/US8696989B2/en",
+      "properties": "Table 1: Seebeck coefficient of copper (+1.83 uV/K) or platinum (-5.28 uV/K), used to convert to absolute values."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Seebeck_coefficient",
+      "properties": "Room-temperature Seebeck coefficient relative to platinum."
+    }
+  ]
+}
