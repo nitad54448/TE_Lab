@@ -57,7 +57,7 @@
     "interface.view3d": "azimuth and elevation: first direction, in degrees. thinnestSide: a dimension smaller than this fraction of the longest is drawn at that fraction. edgeOn: a face or a corner turned by less than this counts as seen edge-on. probeOffset: a probe is hidden when this small step toward the viewer enters the block (fraction of the dimensions).",
     "display.phaseMap": "A phase is drawn only where the amplitude exceeds these values (SI units).",
     "model": "The startup example. layersAlongX: material index and number of cells, from −X to +X.",
-    "fallbackMaterials": "Copies of files of lib/. The startup, Joule-heating, narrow-contact and Hall, p-Ge examples always use them, the others only when a file is missing or unsuitable. The regression suite compares them with lib/."
+    "fallbackMaterials": "Copies of files of lib/. The startup, Joule-heating, narrow-contact, constriction and Hall, p-Ge examples always use them, the others only when a file is missing or unsuitable. The regression suite compares them with lib/."
   },
   "physics": {
     "referenceTemperature": 300,
@@ -304,6 +304,7 @@
   "materialRoles": {"conductorMinimum": 1e6, "insulatorMaximum": 1e-6},
   "fallbackMaterials": {
     "Ge_p_reference.json": {"name": "Ge-p, reference", "rho": 5323, "Cp": 310, "k": 58, "sigma": 8340.3, "alpha": 0.00044, "beta": 0.00271, "alphaSlope": 1e-7, "hall": 7.43e-6, "nernst": 3.08e-6, "righiLeduc": 4.73e-5, "magnetoresistance": 0.00134, "color": "#b07a96"},
+    "Ge_n_1e15.json": {"name": "Ge n-type, 1e15 cm-3", "rho": 5323, "Cp": 310, "k": 58, "sigma": 62.175, "beta": 0.00553, "alpha": -0.00102, "alphaSlope": 2e-07, "hall": -0.006242, "nernst": 1.97e-05, "righiLeduc": -2.18e-06, "magnetoresistance": 0.0571, "color": "#9fc18e"},
     "Bi2Te3.json": {"name": "Bi2Te3 (p-type)", "rho": 7740, "Cp": 154.4, "k": 1.6, "sigma": 1.1e5, "beta": 0, "alpha": 2e-4, "alphaSlope": 0, "hall": 3.121e-7, "nernst": 1.59e-6, "righiLeduc": 0.013, "magnetoresistance": 0.000307, "color": "#73d8d0"},
     "Bi2Te3_n_type.json": {"name": "Bi2Te3 n-type", "rho": 7740, "Cp": 154.4, "k": 1.6, "sigma": 1.1e5, "beta": 0, "alpha": -2e-4, "alphaSlope": 0, "hall": -3.121e-7, "nernst": 1.59e-6, "righiLeduc": -0.013, "magnetoresistance": 0.000307, "color": "#ae92d9"},
     "Copper.json": {"name": "Copper", "rho": 8960, "Cp": 385, "k": 401, "sigma": 57609096.762832925, "beta": 0.003854929154470597, "alpha": 1.83e-6, "alphaSlope": 0, "hall": -5.17e-11, "nernst": 0, "righiLeduc": -0.002978, "magnetoresistance": 8.87e-6, "color": "#edaf6e"},

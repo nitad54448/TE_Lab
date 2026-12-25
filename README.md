@@ -21,7 +21,7 @@ Serve the folder with any static web server and open `index.html`, for example `
 
 Opening `index.html` directly from disk also works. Browsers do not let a page opened from disk read `lib/*.json`, so the material library is then read from `lib/catalog.js`, the offline copy that `python lib/build_catalog.py` writes next to `lib/index.json`: rebuild it after editing material files.
 
-`index.html` loads its scripts and stylesheet with a version tag (`assets/core.js?v=5.0.0`), so a browser never combines a new page with cached old scripts. Raise the tag in `index.html` whenever you replace files in `assets/` or `lib/catalog.js`.
+`index.html` loads its scripts and stylesheet with a version tag (`assets/core.js?v=5.1.0`), so a browser never combines a new page with cached old scripts. Raise the tag in `index.html` whenever you replace files in `assets/` or `lib/catalog.js`.
 
 The interface has a dark and a light theme. It follows the system setting until you choose one with the header toggle, and remembers that choice.
 
@@ -83,7 +83,7 @@ Set **Elements Z** (Nz) to 2 or more on the Geometry tab and apply the mesh. The
 - **Magnetic field and probes** have three components and three coordinates.
 - **Results** show the section through the probe. Moving the section carries the probe with it, and choosing another plane keeps the probe. The colour scale spans the whole volume, so sections can be compared. Jz and qz join the field lists.
 
-Start from the two *3D* examples. To turn a planar model into a volume, raise Nz: with the same conditions on every layer the results do not change, and then differ as soon as a contact, a material or a face condition varies along z.
+Start from the examples marked *3D*. To turn a planar model into a volume, raise Nz: with the same conditions on every layer the results do not change, and then differ as soon as a contact, a material or a face condition varies along z.
 
 ## Physical model
 
@@ -427,9 +427,9 @@ A jump changes only a starting state. Convergence is still tested on two unextra
 |---|---|
 | DC · Joule heating / contacts & substrate | 2 mm resistive strip (Ny = 1, 0.1 mm thick) carrying 0.4 A DC between two copper contacts at 300 K, on a 300 K substrate through a contact conductance h = 1000 W/(m² K): the fin profile θ∞[1 − cosh(x/L_H)/cosh(L/(2L_H))], L_H = √(k·t/h) = 0.45 mm, 12.6 K maximum; with h = 0, the parabola q·L²/(8k) = 40 K. 44 % of the heat leaves through the contacts. |
 | Cu / BiTe / Cu · thermoelectric leg | Startup example. A 2 mm p-type BiTe leg between two 0.5 mm copper contacts, 2 A DC: Peltier cooling at the junction on the −X side, heating at the junction on the +X side, whose face is held at 300 K. The insulated cold side falls to about 230 K; the optimum current is about 2.4 A. |
-| Narrow contact · current spreading | 0.1 A DC entering through the middle half of the −X face and spreading into the domain. |
-| Homogeneous · Joule 2ω | Resistive block driven by 1 A at 2 Hz: Joule heating at DC and 2ω. |
-| Nonlinear resistance · 3ω | β = 0.01 K⁻¹ with 0.2 A at 256 steps per period: the temperature-dependent resistance produces a 3ω voltage. |
+| Narrow contact · current spreading | 0.1 A DC entering through the middle half of the −X face of a copper and BiTe sample. Expected: 1.11 mV, with the +X face at 300.53 K and the junction at 299.99 K (below). |
+| Homogeneous · Joule 2ω | Resistive block driven by 1 A at 2 Hz: Joule heating at DC and 2ω. Expected at the middle: 0.3125 K at DC and 0.192 K at 2ω (below). |
+| Nonlinear resistance · 3ω | β = 0.01 K⁻¹ with 0.2 A at 256 steps per period: the temperature-dependent resistance produces a 3ω voltage. Expected: 51.6 nV (below). |
 | Open circuit · Seebeck DC | α = 200 µV/K between 300 K and 350 K in open circuit: the Seebeck voltage. |
 | Thermoelectric module · Bi₂Te₃ n/p couple | A single thermoelectric couple as in a Peltier module (below). |
 | RC circuit · thermoelectric impedance spectrum | A thermoelectric element with the impedance of an RC circuit, swept from 0.003 to 30 Hz (below). |
@@ -438,10 +438,118 @@ A jump changes only a starting state. Convergence is still tested on two unextra
 | Ge thin film · four-point resistivity | 10 µA DC between small contacts at the ends of the −Y face of a 4 mm × 4 mm square p-type Ge film, 1 µm thick, at Bz = 0 with its lateral faces at 300 K: square van der Pauw measurement reading ΔV = V(P+) − V(P−) at the ends of the +Y face, R₄ = ΔV/I, R□ ≈ (π/ln 2)\|R₄\| and ρ ≈ R□ × thickness. |
 | 3D · thermoelectric couple, square legs | The couple of the module example with its real square legs, 25 × 34 × 11 cells (below). |
 | 3D · contact pad on a block, current spreading | 0.5 A DC enters a 2 mm × 2 mm × 1 mm block of p-type BiTe through a 0.5 mm × 0.5 mm pad in the middle of its +Z face and leaves through the −Z face, held at 300 K (below). |
+| 3D · Peltier leg, COMSOL benchmark | *Benchmark.* 0.7 A DC through a 1 mm × 1 mm × 5.8 mm Bi₂Te₃ leg with copper contacts, base at 0 °C: the published 212.26 K and 49.1 mV (see *Benchmarks*). |
+| 3D · electrical constriction, Kohlrausch temperature | *Benchmark.* 0.1 V DC across two metal blocks joined by a narrow neck: ΔT = σU²/(8k) = 62.5 K in the neck, whatever its shape (see *Benchmarks*). |
+| 3D · Joule-heated cube, exact series | *Benchmark.* 10 A DC through a 1 mm cube with six faces at 300 K: ΔT = 0.05621·q·a²/k = 28.11 K at the center (see *Benchmarks*). |
+| 3D · planar Hall effect, field in the plane | *Benchmark.* 1 mA DC along a bar of n-type germanium with 0.5 T in its plane, at 45° to the current: −114.8 µV across the bar (see *Benchmarks*). |
 
-Every example that contains copper uses one copper, the values of `lib/Copper.json`. The Cu / BiTe / Cu leg, the current-spreading example and the Joule-heating example carry a built-in copy of them (`fallbackMaterials` in `assets/defaults.json`); the module, RC and 3D couple examples read the file and fall back to the same copy.
+Every example that contains copper uses one copper, the values of `lib/Copper.json`. The Cu / BiTe / Cu leg, the current-spreading example and the Joule-heating example carry a built-in copy of them (`fallbackMaterials` in `assets/defaults.json`); the module, RC, 3D couple and Peltier-leg examples read the file and fall back to the same copy.
 
 The **Example** selector names the loaded example until the model changes. Any edit, or opening a project, switches it to **Custom**; choosing an example, even the same one, loads it fresh: its inputs replace the current ones, the computed results are removed and the display choices of the Results tab return to their starting values. Save the project first to keep them.
+
+### Benchmarks
+
+The last four examples have a result that is known without TE_Lab, from an exact solution or from a published calculation. All four are volumes. Run them to check an installation, or to compare TE_Lab with another program; the regression suite repeats the comparison.
+
+| Benchmark | Quantity | Reference | TE_Lab, mesh of the example | Source |
+|---|---|---|---|---|
+| Peltier leg | temperature of the cold end | 212.26 K | 212.26 K | published [1] |
+| | terminal voltage | 49.1 mV | 49.09 mV | published [1, 2] |
+| Electrical constriction | largest temperature rise | 62.50 K | 62.47 K | exact [3] |
+| Joule-heated cube | temperature rise at the center | 28.11 K | 28.00 K | exact [5] |
+| Planar Hall effect | V(P+) − V(P−) | −114.8 µV | −114.8 µV | exact; effect found in [6] |
+
+**Peltier leg.** Example 1 of Jaegle [1], which COMSOL distributes as the verification model *Thermoelectric Leg* [2]. A p-type Bi₂Te₃ leg, 1 mm × 1 mm × 5.8 mm, between two copper contacts 0.1 mm thick carries 0.7 A from the +Z face to the −Z face, which is at 0 °C and 0 V. The other faces are insulated. The properties are constant (α = 200 µV/K, σ = 1.1·10⁵ S/m, k = 1.6 W/(m K), those of `lib/Bi2Te3.json`). The geometry is 3D but the fields vary along z only, so this example tests the thermoelectric coupling, not the third dimension. The balance of a leg without contacts gives the same values:
+
+```
+α Tc I = I² R / 2 + (Th − Tc) / R_th,   R = L/(σA),   R_th = L/(kA)
+Tc = 212.26 K,   U = I R + α (Th − Tc) = 49.09 mV
+```
+
+The copper is that of the library, not that of the paper, whose table prints a conductivity of 5.9·10⁸ S/m, ten times the value of copper. The choice moves the cold end by less than 0.01 K. The paper also shows results with temperature-dependent properties; TE_Lab cannot repeat them, because its thermal conductivity is constant.
+
+**Electrical constriction.** Two blocks of one metal touch only through a small neck, like two rough surfaces in an electric contact. Kohlrausch [3] showed that potential and temperature are then tied together: if both ends have the temperature T0 and no heat leaves elsewhere, every point at the potential V has
+
+```
+∫ k ρe dT (from T0 to T) = V (U − V) / 2
+ΔT + β ΔT² / 2 = σ U² / (8 k)        largest rise, at V = U/2 (k constant, σ at T0 = 300 K)
+```
+
+The shape of the conductor does not appear. Greenwood and Williamson [4] treat conductors whose properties change with temperature, and the largest current they can carry. The example has σ = 10⁶ S/m, k = 20 W/(m K) and U = 0.1 V:
+
+| Model | Current | Largest rise | Rule |
+|---|---|---|---|
+| Neck 0.4 mm × 0.4 mm (the example) | 29.8 A | 62.47 K | 62.50 K |
+| Neck 0.8 mm × 0.8 mm | 66.9 A | 62.49 K | 62.50 K |
+| No wall, a plain bar | 133 A | 62.50 K | 62.50 K |
+| Neck 0.4 mm × 0.4 mm, β = 0.01 K⁻¹ | 22.5 A | 49.98 K | 50.00 K |
+
+The missing 0.03 K is heat that the air conducts past the neck; with a wall of k = 10⁻⁶ W/(m K) the rise is 62.500 K. The rise hardly depends on the mesh, but the current does, because its density is singular at the edges of the neck: 28.5 A with cells half as large.
+
+**Joule-heated cube.** A uniform current heats a cube of side a, whose faces are all at 300 K, with q = J²/σ in every point. Separation of variables [5] gives the rise at the center:
+
+```
+ΔT = C q a² / k,   C = (64/π⁵) Σ (−1)^((l+m+n−3)/2) / [l m n (l² + m² + n²)],   l, m, n = 1, 3, 5, …
+C = 0.05621
+```
+
+The solution is smooth and varies in all three directions, which makes it the example for a mesh study:
+
+| Cells | ΔT at the center | Error |
+|---|---|---|
+| 10 × 10 × 10 | 27.69 K | −1.49 % |
+| 20 × 20 × 20 (the example) | 28.00 K | −0.38 % |
+| 40 × 40 × 40 | 28.08 K | −0.10 % |
+| Extrapolated from the last two | 28.11 K | below 0.001 % |
+
+The error falls four times when the cells are halved, as it must with a second-order scheme.
+
+**Planar Hall effect.** A field in the plane of the bar cannot be represented by one layer. In the constitutive law the magnetoresistance acts on the current across the field only, so with J along x and B = (Bx, By, 0) an electric field appears along y, in the plane of B and J, and next to it the ordinary Hall field along z:
+
+```
+E_y = −ρ m Bx By J        planar voltage V(P+) − V(P−) = −ρ m Bx By I / Lz = −114.8 µV
+E_z = −R_H By J           Hall voltage V(+Z) − V(−Z) = R_H By I / Ly = −2.207 mV
+```
+
+The planar voltage keeps its sign when the field is reversed, and it vanishes when the field lies along the bar or across it. The computed value is within 0.02 % of the formula. Goldberg and Davis [6] found the effect in germanium. In a real crystal it depends on the direction of the current; the model is isotropic, so it gives the size of the effect only.
+
+**References**
+
+1. M. Jaegle, *Multiphysics Simulation of Thermoelectric Systems – Modeling of Peltier-Cooling and Thermoelectric Generation*, Proc. COMSOL Conference, Hannover (2008). [PDF](https://ws-bos.comsol.com/paper/download/37149/Jaegle.pdf)
+2. COMSOL, *Thermoelectric Leg*, Application Library, Heat Transfer Module, Verification Examples. [Documentation](https://doc.comsol.com/6.2/doc/com.comsol.help.models.heat.thermoelectric_leg/thermoelectric_leg.html)
+3. F. Kohlrausch, *Ueber den stationären Temperaturzustand eines elektrisch geheizten Leiters*, Annalen der Physik 306, 132–158 (1900). [doi:10.1002/andp.19003060107](https://doi.org/10.1002/andp.19003060107)
+4. J. A. Greenwood and J. B. P. Williamson, *Electrical conduction in solids II. Theory of temperature-dependent conductors*, Proc. R. Soc. Lond. A 246, 13–31 (1958). [doi:10.1098/rspa.1958.0103](https://doi.org/10.1098/rspa.1958.0103)
+5. H. S. Carslaw and J. C. Jaeger, *Conduction of Heat in Solids*, 2nd ed., Clarendon Press, Oxford (1959), for the method; the series above was summed for this example.
+6. C. Goldberg and R. E. Davis, *New Galvanomagnetic Effect*, Phys. Rev. 94, 1121–1125 (1954). [doi:10.1103/PhysRev.94.1121](https://doi.org/10.1103/PhysRev.94.1121)
+7. L. Lu, W. Yi and D. L. Zhang, *3ω method for specific heat and thermal conductivity measurements*, Rev. Sci. Instrum. 72, 2996–3003 (2001). [doi:10.1063/1.1378340](https://doi.org/10.1063/1.1378340)
+
+### Expected values of the simple examples
+
+**Homogeneous · Joule 2ω.** The current I cos ωt heats the block with q(1 + cos 2ωt), where q = J²/(2σ) = 5·10⁶ W/m³. Between two ends at 300 K a distance L apart, the heat equation along x gives at the middle
+
+```
+DC:   q L² / (8 k) = 0.3125 K
+2ω:   q / (i 2ω ρCp) · [1 − 1/cosh(κL/2)],   κ² = i 2ω ρCp / k        0.192 K at −54°
+```
+
+The mesh of the example gives 0.3125 K, 0.191 K and −54°. At low frequency the 2ω amplitude would equal the DC rise; at 2 Hz the heat capacity already holds it back.
+
+**Nonlinear resistance · 3ω.** The resistance follows the 2ω temperature averaged over the length, θ, and mixes with the current: half of the product appears at 3ω and half at 1ω.
+
+```
+θ = | q / (i 2ω ρCp) · [1 − tanh(z)/z] | = 5.16 mK,   z = κL/2
+V3ω = I R β θ / 2 = 51.6 nV,   next to I R = 2 mV at 1ω
+```
+
+The mesh of the example gives 51.0 nV, and 48 elements along x give 51.5 nV. This is the signal of the 3ω method for wires and rods [7], which obtains k and Cp from it.
+
+**Narrow contact · current spreading.** A 1D balance of the copper and BiTe halves, with constant properties, gives 1.109 mV, 299.99 K at the junction and 300.53 K on the +X face; the example gives 1.110 mV and the same temperatures. Of this voltage 1.00 mV is the resistance of the BiTe and 0.11 mV its Seebeck voltage, which appears because the Peltier heat released at +X warms this face. The narrow contact adds little. Conformal mapping gives, for a contact of width w in the middle of the end of a long strip of width W, thickness t and conductivity σ,
+
+```
+ΔU = I / (π σ t) · ln[1 / sin(π w / 2W)] = 0.19 µV        copper, w/W = 1/2
+```
+
+Compare the voltage with that of a full contact (source range 0 to 100 %) to see it: the difference is 0.11 µV on the 12 × 8 mesh of the example, 0.15 µV on 24 × 16 and 0.17 µV on 48 × 32 cells. It converges slowly, because the current density is singular at the ends of the contact.
 
 ### Thermoelectric module example
 
@@ -455,6 +563,8 @@ A planar cut through the middle of one Bi₂Te₃ couple (one layer), 1.4 mm thi
 The materials are loaded from `lib/Bi2Te3.json`, `lib/Bi2Te3_n_type.json`, `lib/Copper.json`, `lib/Alumina.json` and `lib/Air.json`. If a file is missing or unsuitable for its role (legs need the right Seebeck sign, copper must conduct, plates and gap must insulate), a built-in copy with the same values is used. Opened from disk, the files are read from `lib/catalog.js`. The model description states which source was used. A real module repeats this couple; voltage and heat pumping scale with the number of couples.
 
 ### 3D examples
+
+The values below are results of TE_Lab, given to recognize a correct run. For volumes with an independent reference see *Benchmarks*.
 
 **Thermoelectric couple, square legs.** The module example, resolved across its thickness: 25 × 34 × 11 cells (10 920 nodes), 2.2 mm deep. The seven middle layers hold the 1.4 mm × 1.4 mm legs, the leads and the strap; the two outer layers on each side hold only the ceramic plates and still air. The source and sink cover the ends of the copper leads.
 
@@ -902,13 +1012,15 @@ The code keeps only numbers that are not settings: mathematical and unit factors
 
 ## Tests
 
-With Node.js 24 or newer, run `node tests/regression.cjs` (173 checks, about 30 seconds). The suite covers solver smoke cases and the terminal sign convention, an ideal Peltier leg against its analytic solution, convergence of the module example beyond its optimum current, electrode placement checks, cycle extrapolation and the terminal-voltage tolerance, worker encoding and decoding, spatial phasors, colour-scale ranges and the probe readout, display-state handling, projects with and without results, model and project version checks, projects in which one entry after the other is missing or null, examples that load as complete models, rejection of results ZIPs without `project.json`, malformed archive rejection, the material limit after runs, start-up of the full page scripts with the Example selector, agreement of the Solver-tab equations with the report guide, and, for the magnetic field: the banded direct solver, zero-field equivalence, the Hall bar and van der Pauw, Nernst, Ettingshausen and Righi–Leduc benchmarks, Onsager symmetry and the energy balance in a field, validation of the magnetic inputs, the Hall voltage in results, Bode rows, reports and CSV, the Hall-bar example, and the material library: every `lib/` file must parse and validate, and the built-in fallback copies must equal their files. It also covers the terminal current, power and impedance in results, reports and CSVs; Hall voltages reported only when the field acts; an exhausted cycle budget shown as an unconverged result rather than an error; validation after painting and filling; saved-view choices; Bode unwrapping across gaps and the real and imaginary CSV columns; current arrows at the phase of the terminal current; the linear-solver labels; `lib/catalog.js` against the files and as the library of a page opened from disk; consistent metal, silicon and germanium data; the 200-character name limit; optional startup scripts; the 256-step 3ω example; the Hall, p-Ge example; and the export menu, which closes after a choice, on Escape and on a click outside. Further checks cover sweep projects saved by another JavaScript engine (last-digit frequency differences), the thermal-anchor warning, the colour check and the depth check on import, projects zipped again in one folder, the Example selector after the browser restores another choice, DC models keeping their periodic settings, sweep archives with reports for the selected point only, exact unit-scaled inputs, throttled live-region updates, the shared display helpers and the fallback material list. Others cover Bode references when a sweep has unconverged points, projects zipped again under a code-page folder name, checkpoints decoded only when shown, worker errors that always arrive as text, DC models that keep the thermal AC values of inactive convection sides, DC results shown as one map, with captions that name nodal values rather than phasors, and the Current arrows checkbox greyed out when the displayed component carries no current. Another check covers current arrows hidden one by one below the noise floor, the 64 to 1024 steps per period of model validation, and inactive convection sides (h = 0), whose ambient value is not checked. Two checks cover the examples: the Cu / BiTe / Cu leg against the cooler energy balance (with the other examples keeping their own setups), and Joule heating with contacts against the parabola without substrate and the cosh fin profile with it. One check covers the displayed precision of fields, terminal quantities, harmonics and axis ticks. One check covers a strong Ettingshausen cooler, which must converge, and the second-law limit Z_E·T < 1 in validation, in solver messages and in its formula N²B²T/(ρ′κ). One check covers the weak-field warning, the cycle energy balance of periodic runs with and without a thermal anchor, and the magnetoresistance in the second-law limit. One check covers the node limits of steady and periodic models, sweeps and remeshing, and steady runs at 9801 nodes with and without a field. One check covers the explained electrical-solve error in a field, no material-map error when Nx or Ny is invalid, electrode bars drawn on exactly the solver's nodes, report plots of a converged cycle closed at t = 1/f, a one-point Bode plot, and rounding to a power of ten. One check covers range and material checks that build their messages only when they fail, report phases left blank for noise harmonics, a sweep model validated once rather than once per frequency, a second-law rejection made at once, the floor of the tightened conjugate-gradient tolerance, readable worker errors, built-in examples validated before they load, the status message when removing a material repaints cells, and the one copper of the examples. One check covers a strip of 4500 cells that needs more than 4000 conjugate-gradient iterations, the message of a solver that ran out of iterations, runs that are identical with and without checkpoints, unsafe property names rejected at any depth of an imported project, one range check per displayed result, and the extrapolation window of models without a thermal anchor. One check covers the same `cycleStartTime` in all exports, warning badges for stopped and unconverged states, `sweepReport` scale notes, `app.chart` margins and flat-signal padding, the format and the `referenceTemperature` of material JSON, `voltageFloor` phase blanking in CSV exports, inactive convection references with omitted `h`, `NaN`-safe `TE.heatColor`, independent `hallProbes` validation, and the `startup.js` null guard. A failing check is reported and the run continues; the summary counts failures and the exit code is nonzero. UI tests use DOM and canvas test doubles.
+With Node.js 24 or newer, run `node tests/regression.cjs` (175 checks, about 30 seconds). The suite covers solver smoke cases and the terminal sign convention, an ideal Peltier leg against its analytic solution, convergence of the module example beyond its optimum current, electrode placement checks, cycle extrapolation and the terminal-voltage tolerance, worker encoding and decoding, spatial phasors, colour-scale ranges and the probe readout, display-state handling, projects with and without results, model and project version checks, projects in which one entry after the other is missing or null, examples that load as complete models, rejection of results ZIPs without `project.json`, malformed archive rejection, the material limit after runs, start-up of the full page scripts with the Example selector, agreement of the Solver-tab equations with the report guide, and, for the magnetic field: the banded direct solver, zero-field equivalence, the Hall bar and van der Pauw, Nernst, Ettingshausen and Righi–Leduc benchmarks, Onsager symmetry and the energy balance in a field, validation of the magnetic inputs, the Hall voltage in results, Bode rows, reports and CSV, the Hall-bar example, and the material library: every `lib/` file must parse and validate, and the built-in fallback copies must equal their files. It also covers the terminal current, power and impedance in results, reports and CSVs; Hall voltages reported only when the field acts; an exhausted cycle budget shown as an unconverged result rather than an error; validation after painting and filling; saved-view choices; Bode unwrapping across gaps and the real and imaginary CSV columns; current arrows at the phase of the terminal current; the linear-solver labels; `lib/catalog.js` against the files and as the library of a page opened from disk; consistent metal, silicon and germanium data; the 200-character name limit; optional startup scripts; the 256-step 3ω example; the Hall, p-Ge example; and the export menu, which closes after a choice, on Escape and on a click outside. Further checks cover sweep projects saved by another JavaScript engine (last-digit frequency differences), the thermal-anchor warning, the colour check and the depth check on import, projects zipped again in one folder, the Example selector after the browser restores another choice, DC models keeping their periodic settings, sweep archives with reports for the selected point only, exact unit-scaled inputs, throttled live-region updates, the shared display helpers and the fallback material list. Others cover Bode references when a sweep has unconverged points, projects zipped again under a code-page folder name, checkpoints decoded only when shown, worker errors that always arrive as text, DC models that keep the thermal AC values of inactive convection sides, DC results shown as one map, with captions that name nodal values rather than phasors, and the Current arrows checkbox greyed out when the displayed component carries no current. Another check covers current arrows hidden one by one below the noise floor, the 64 to 1024 steps per period of model validation, and inactive convection sides (h = 0), whose ambient value is not checked. Two checks cover the examples: the Cu / BiTe / Cu leg against the cooler energy balance (with the other examples keeping their own setups), and Joule heating with contacts against the parabola without substrate and the cosh fin profile with it. One check covers the displayed precision of fields, terminal quantities, harmonics and axis ticks. One check covers a strong Ettingshausen cooler, which must converge, and the second-law limit Z_E·T < 1 in validation, in solver messages and in its formula N²B²T/(ρ′κ). One check covers the weak-field warning, the cycle energy balance of periodic runs with and without a thermal anchor, and the magnetoresistance in the second-law limit. One check covers the node limits of steady and periodic models, sweeps and remeshing, and steady runs at 9801 nodes with and without a field. One check covers the explained electrical-solve error in a field, no material-map error when Nx or Ny is invalid, electrode bars drawn on exactly the solver's nodes, report plots of a converged cycle closed at t = 1/f, a one-point Bode plot, and rounding to a power of ten. One check covers range and material checks that build their messages only when they fail, report phases left blank for noise harmonics, a sweep model validated once rather than once per frequency, a second-law rejection made at once, the floor of the tightened conjugate-gradient tolerance, readable worker errors, built-in examples validated before they load, the status message when removing a material repaints cells, and the one copper of the examples. One check covers a strip of 4500 cells that needs more than 4000 conjugate-gradient iterations, the message of a solver that ran out of iterations, runs that are identical with and without checkpoints, unsafe property names rejected at any depth of an imported project, one range check per displayed result, and the extrapolation window of models without a thermal anchor. One check covers the same `cycleStartTime` in all exports, warning badges for stopped and unconverged states, `sweepReport` scale notes, `app.chart` margins and flat-signal padding, the format and the `referenceTemperature` of material JSON, `voltageFloor` phase blanking in CSV exports, inactive convection references with omitted `h`, `NaN`-safe `TE.heatColor`, independent `hallProbes` validation, and the `startup.js` null guard. A failing check is reported and the run continues; the summary counts failures and the exit code is nonzero. UI tests use DOM and canvas test doubles.
 
 Three checks cover the limits, the unusual values and small signals: the largest field and drive; a warning for every property, size and condition outside its range, and none for the library and the examples; the warnings in results, on the page, in the report and in saved projects; and the mean temperature of AC runs from 1 Hz to 100 MHz at small currents against the DC result.
 
 Two checks cover the paint-material selector: the grouped list of every library file, a library material that joins the model only when it is first used, reuse of a material the model already has, the 12-material limit and the last of several quick choices; and the common metals and alloys: categories, the Wiedemann–Franz ratio of each metal, and the thermocouple pairs.
 
 Three checks cover the axes and the 3D view: the face names in the electrode, boundary, history and report texts, with no left, right, top, bottom, front or back in the interface and the examples; the viewing directions (+X toward the user, +Y right, +Z up), the visible faces, the cut and the drawn proportions; and the drawing on the three tabs, turned by pointer and keyboard.
+
+Two checks cover reference values: the four benchmarks against their exact or published results, with the variants listed in *Benchmarks*; and the expected values of the narrow-contact, Joule 2ω and 3ω examples against their formulas.
 
 Two checks cover the constants: `assets/defaults.js` against `assets/defaults.json`, no tolerance or limit written in the code, and a changed constant that reaches the validation, the messages, the page and the worker.
 
@@ -918,7 +1030,7 @@ Three checks cover stable steady states: bars cooled by convection at their ends
 
 Twenty-two checks cover insulating layers, thin films, time steps, remeshing and the heat through the faces: the open-circuit voltage across an insulating layer; a conductor between insulating layers against the series resistances, with the warning about leakage; layers, plates and irregular islands that are insulated from both contacts, against exact potentials, in every solver and with and without a field; insulated pads of several materials, side by side, covered and stacked, in thin films too, steady and periodic; floating plates of two materials, in which Seebeck voltages drive currents; random mixtures of conductors and insulators against exact potentials, which come from taking the nodes of the network out one by one, in every solver and at two or three temperatures one after the other; which groups of nodes count as enclosed conductors, and how many solves they take; elements far wider than thick, with their note and the messages, and a comb of leads made of them; a Peltier couple between copper-clad ceramic plates; starting values that are wrong inside an insulator; poor conductors inside glass, while the temperatures and the conductivities change; many metal grains in a poor conductor, and strong heating at large Hall angles, with BiCGStab against the banded LU; glass inside a metal film in a field; the current-density map of a good conductor in series with a poor one; films of 0.1 µm with several layers, with and without a field, in both solvers, and layers of 20 nm; one-layer legs at ZT above 1, and a leg without a stable state; the time steps next to a cycle jump; the temperatures at which the warnings judge the property laws, and a material that is only in the list; the elements and electrodes that remeshing changes; the heat through the faces against the Peltier and Joule heat; and the digits, the noise rules and the notes of the page and the report.
 
-Fourteen checks cover the resolved thickness: one layer against nine frozen TE_3D results, volumes with uniform conditions along z against the planar result (steady and periodic), a rotated volume with its contacts and field, the Joule-heated cube, Hall fields and magnetoresistance for fields of any direction, banded LU against BiCGStab with multigrid and with incomplete LU, the −Z and +Z faces and the validation of volume inputs, the spreading resistance of a square pad, sections with contacts and probes, the section controls and painting through layers, the exports of a volume, a project round trip, and the two 3D examples. Three more check the multigrid solver: difficult systems and the thermoelectric module against the banded LU, and a 1 µm film resolved through its thickness against one layer.
+Fourteen checks cover the resolved thickness: one layer against nine frozen TE_3D results, volumes with uniform conditions along z against the planar result (steady and periodic), a rotated volume with its contacts and field, the Joule-heated cube, Hall fields and magnetoresistance for fields of any direction, banded LU against BiCGStab with multigrid and with incomplete LU, the −Z and +Z faces and the validation of volume inputs, the spreading resistance of a square pad, sections with contacts and probes, the section controls and painting through layers, the exports of a volume, a project round trip, and the couple and contact-pad examples. Three more check the multigrid solver: difficult systems and the thermoelectric module against the banded LU, and a 1 µm film resolved through its thickness against one layer.
 
 Six checks cover the compiled kernel, the faster periodic runs and the parallel sweep: the kernel belongs to its source, is really used and agrees with JavaScript on every kind of model; the multigrid solver is checked in both forms; a kernel that fails to start or runs out of memory leaves the work to JavaScript; a planar model in a field gives the same result with BiCGStab as with the banded LU; a 200 Hz run whose transient spans many cycles converges within 12; and sweep points computed alone, in any order, equal those of the sweep.
 

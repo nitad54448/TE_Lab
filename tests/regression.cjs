@@ -707,7 +707,7 @@ async function check(label, fn) {
   });
   await check('Every example displays its own description in the help tooltip', async () => {
     const {app: a, el: e} = appContext({preset: 'layers'}), descriptions = new Set();
-    for (const p of ['dc', 'layers', 'spreading', 'joule', 'nonlinear', 'seebeck', 'module', 'rc', 'hall', 'hall-pge', 'film']) {
+    for (const p of ['dc', 'layers', 'spreading', 'joule', 'nonlinear', 'seebeck', 'module', 'rc', 'hall', 'hall-pge', 'film', 'couple', 'pad', 'peltier-leg', 'constriction', 'cube', 'planar-hall']) {
       e('preset').value = p; await a.loadPreset();
       assert.equal(e('preset').value, p, p);
       assert(a.config.description?.length > 0, p);
@@ -912,7 +912,7 @@ async function check(label, fn) {
     assert.equal(context.TE_APP_READY, true); assert.equal(a.presetShown, 'layers');
     // Every example is a complete model as it loads: the page fills nothing in.
     const names = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/<select id="preset"[\s\S]*?<\/select>/)[0].matchAll(/value="([^"]+)"/g)].map(m => m[1]).filter(name => name !== 'custom');
-    assert.equal(names.length, 13); for (const name of names) { e('preset').value = name; await a.loadPreset(); assert.equal(e('preset').value, name); context.TE.checkEditorModel(a.config);
+    assert.equal(names.length, 17); for (const name of names) { e('preset').value = name; await a.loadPreset(); assert.equal(e('preset').value, name); context.TE.checkEditorModel(a.config);
       // No example is unusual, neither its inputs nor its result; a sweep is checked at its highest frequency.
       const {sweep} = a.config; assert.deepEqual(TE.modelWarnings(a.config), [], name); assert.deepEqual(TE.runModel(sweep.enabled ? {...a.config, frequency: sweep.max, sweep: {...sweep, enabled: false}} : a.config).warnings, [], name); }
     a.dirty(); assert.equal(e('preset').value, 'custom'); // any edit
@@ -2480,7 +2480,7 @@ async function check(label, fn) {
     const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<[^>]*>/g, '\n'); assert.doesNotMatch(page, old);
     assert.doesNotMatch(fs.readFileSync(path.join(root, 'README.md'), 'utf8'), old);
     const {app: a, el: e} = appContext({preset: 'layers'});
-    for (const p of ['layers', 'spreading', 'joule', 'nonlinear', 'seebeck', 'hall', 'hall-pge', 'dc', 'pad', 'couple']) { e('preset').value = p; await a.loadPreset(); assert.doesNotMatch(a.config.description ?? '', old, p); }
+    for (const p of ['layers', 'spreading', 'joule', 'nonlinear', 'seebeck', 'hall', 'hall-pge', 'dc', 'pad', 'couple', 'peltier-leg', 'constriction', 'cube', 'planar-hall']) { e('preset').value = p; await a.loadPreset(); assert.doesNotMatch(a.config.description ?? '', old, p); }
     assert.match(e('thermalCards').innerHTML, /<h3>−X FACE<\/h3>[^]*<h3>\+Z FACE<\/h3>/); assert.doesNotMatch(e('thermalCards').innerHTML.replace(/<[^>]*>/g, ' '), old);
     // Validation speaks of the same faces, while the stored keys stay those of TE_3D.
     const conflict = box({nx: 4, ny: 4, nz: 3}); conflict.thermal.left = {kind: 'temperature', value: 300, h: 0}; conflict.thermal.top = {kind: 'temperature', value: 310, h: 0};
@@ -2631,6 +2631,77 @@ async function check(label, fn) {
     const pad = TE.completeModel(app.padConfig()), p = TE.runModel(pad), T = (x, y, z) => p.temperature[TE.probeNode(pad, {x, y, z})];
     assert.equal(T(.5, .5, 1).toFixed(1), '286.8'); assert.equal(T(0, 0, 1).toFixed(1), '297.7');
     assert.equal(T(.5, .5, 0), 300);
+  });
+  await check('Benchmarks: Peltier leg, electrical constriction, Joule-heated cube and planar Hall effect against their references', async () => {
+    const largest = values => values.reduce((m, v) => Math.max(m, v), -Infinity), smallest = values => values.reduce((m, v) => Math.min(m, v), Infinity),
+      at = (r, field, x, y, z) => r[field][TE.probeNode(r.config, {x, y, z})];
+    // Jaegle (2008) and COMSOL: 212.26 K and 49.1 mV. A heat load on the cold end follows the balance of the leg.
+    const leg = TE.completeModel(await app.peltierLegConfig()), cooled = TE.runModel(leg);
+    assert.equal(smallest(cooled.temperature).toFixed(2), '212.26'); assert.equal((cooled.terminalVoltage * 1e3).toFixed(1), '49.1');
+    assert.equal(cooled.config.materials[1].sigma, 1.1e5); assert.deepEqual([leg.nx, leg.ny, leg.nz], [4, 4, 60]);
+    const cold = (I, load) => { const L = 5.8e-3, A = 1e-6, K = 1.6 * A / L, R = L / (1.1e5 * A); return (I * I * R / 2 + K * 273.15 + load) / (2e-4 * I + K); };
+    close(cold(.7, 0), 212.26, 2e-5, 'balance of the leg');
+    for (const [I, load] of [[.7, .01], [.8, 0], [.85, 0]]) {
+      const c = structuredClone(leg); c.electrical.value.bias = I; c.thermal.front.value.bias = -load / 1e-6;
+      close(smallest(TE.runModel(c).temperature), cold(I, load), 1e-4, `cold end at ${I} A with ${load} W`);
+    }
+    // Kohlrausch: ΔT + β·ΔT²/2 = σU²/(8k), whatever the shape of the conductor.
+    const neck = TE.completeModel(app.constrictionConfig()), {sigma, k} = neck.materials[0], G = sigma * neck.electrical.value.bias ** 2 / (8 * k);
+    assert.equal(G.toFixed(6), '62.500000'); assert.equal(neck.materialMap.filter((m, cell) => m === 0 && cell % neck.nx === neck.nx / 2).length, 16, 'cells of the neck');
+    const heated = TE.runModel(neck), rise = r => largest(r.temperature) - 300;
+    assert.equal(rise(heated).toFixed(2), '62.47'); close(at(heated, 'temperature', .5, .5, .5) - 300, rise(heated), 1e-9, 'hottest in the middle of the neck');
+    const variant = change => { const c = structuredClone(neck); change(c); return TE.runModel(c); };
+    const bar = variant(c => { c.materialMap.fill(0); }), hot = variant(c => { c.materials[0].beta = .01; }), vacuum = variant(c => { c.materials[1].k = 1e-6; });
+    close(rise(bar), G, 1e-6, 'plain bar'); close(rise(vacuum), G, 1e-6, 'no heat through the wall'); close(rise(hot), 50, 1e-3, 'β = 0.01');
+    assert(bar.current > 4 * heated.current, 'the shape sets the current');
+    // Cube: the series, summed here, and second-order convergence to it.
+    let sum = 0; for (let l = 1; l < 80; l += 2) for (let m = 1; m < 80; m += 2) for (let n = 1; n < 80; n += 2) sum += (-1) ** ((l + m + n - 3) / 2) / (l * m * n * (l * l + m * m + n * n));
+    const cube = TE.completeModel(app.cubeConfig()), exact = 64 / Math.PI ** 5 * sum * 1e9 * 1e-6 / 2, center = r => at(r, 'temperature', .5, .5, .5) - 300;
+    assert.equal(exact.toFixed(2), '28.11');
+    const fine = center(TE.runModel(cube)), coarse = center(TE.runModel(TE.remeshConfig(cube, {nx: 10, ny: 10, nz: 10, lx: cube.lx, ly: cube.ly, depth: cube.depth})));
+    assert.equal(fine.toFixed(2), '28.00'); close((4 * fine - coarse) / 3, exact, 2e-4, 'extrapolated cube');
+    // Planar Hall voltage in the plane, even in B; the ordinary Hall voltage across the thickness is odd.
+    const planar = TE.completeModel(await app.planarHallConfig()), g = planar.materials[0], B = planar.magneticFieldX, I = planar.electrical.value.bias;
+    close(B * Math.SQRT2, .5, 1e-12, '|B|'); assert.equal(planar.magneticField, 0);
+    const expected = -g.magnetoresistance * B * B * I / (g.sigma * planar.depth), hall = r => at(r, 'voltage', .5, .5, 1) - at(r, 'voltage', .5, .5, 0);
+    assert.equal((expected * 1e6).toFixed(1), '-114.8');
+    for (const [sx, sy] of [[1, 1], [-1, -1], [1, -1]]) {
+      const r = TE.runModel({...planar, magneticFieldX: sx * B, magneticFieldY: sy * B});
+      close(TE.hallVoltage(r).value, sx * sy * expected, 2e-4, 'planar Hall voltage'); close(hall(r), sy * g.hall * B * I / planar.ly, 1e-4, 'ordinary Hall voltage');
+    }
+    assert(Math.abs(TE.hallVoltage(TE.runModel({...planar, magneticFieldX: 2 * B, magneticFieldY: 0})).value) < 1e-9 * Math.abs(expected), 'no planar voltage with the field along the bar');
+  });
+  await check('Expected values stated by the narrow-contact, Joule 2ω and 3ω examples', async () => {
+    const {context, app: a, el: e} = appContext({preset: 'layers'}), example = async name => { e('preset').value = name; await a.loadPreset(); return JSON.parse(JSON.stringify(a.config)); },
+      size = z => Math.hypot(z.re, z.im);
+    // Heat equation along x between ends at 300 K, driven at 2ω: complex cosh and tanh of z = κL/2 = m(1 + i).
+    const response = (c, I) => {
+      const {rho, Cp, k, sigma} = c.materials[0], w = 4 * Math.PI * c.frequency * rho * Cp, q = (I / (c.ly * c.depth)) ** 2 / (2 * sigma), m = Math.sqrt(w / (2 * k)) * c.lx / 2,
+        ch = [Math.cosh(m) * Math.cos(m), Math.sinh(m) * Math.sin(m)], sh = [Math.sinh(m) * Math.cos(m), Math.cosh(m) * Math.sin(m)],
+        over = ([a1, b1], [a2, b2]) => [(a1 * a2 + b1 * b2) / (a2 * a2 + b2 * b2), (b1 * a2 - a1 * b2) / (a2 * a2 + b2 * b2)],
+        amplitude = ([re, im]) => ({size: q / w * Math.hypot(1 - re, im), phase: (Math.atan2(-im, 1 - re) - Math.PI / 2) * 180 / Math.PI});
+      return {dc: q * c.lx ** 2 / (8 * k), middle: amplitude(over([1, 0], ch)), mean: amplitude(over(over(sh, ch), [m, m]))};
+    };
+    const joule = await example('joule'), j = response(joule, 1), rj = TE.runModel(joule), node = TE.probeNode(joule, {x: .5, y: .5, z: .5});
+    assert.deepEqual([j.dc.toFixed(4), j.middle.size.toFixed(3), j.middle.phase.toFixed(0)], ['0.3125', '0.192', '-54']);
+    const second = rj.harmonics.temperature[2][node];
+    close(rj.harmonics.temperature[0][node].re - 300, j.dc, 1e-4, 'DC rise'); close(size(second), j.middle.size, 7e-3, '2ω amplitude');
+    assert.equal(size(second).toFixed(3), '0.191'); assert(Math.abs(Math.atan2(second.im, second.re) * 180 / Math.PI - j.middle.phase) < .5);
+    const nonlinear = await example('nonlinear'), n = response(nonlinear, .2), V3 = .2 * (nonlinear.lx / (1e5 * nonlinear.ly * nonlinear.depth)) * .01 * n.mean.size / 2;
+    assert.deepEqual([(n.mean.size * 1e3).toFixed(2), (V3 * 1e9).toFixed(1)], ['5.16', '51.6']);
+    const third = nx => size(TE.runModel(TE.remeshConfig(nonlinear, {nx, ny: 1, nz: 1, lx: nonlinear.lx, ly: nonlinear.ly, depth: nonlinear.depth})).harmonics.terminalVoltage[3]);
+    assert.equal((third(12) * 1e9).toFixed(1), '51.0'); close(third(48), V3, 2e-3, '3ω voltage on a finer mesh');
+    // Narrow contact: the balance of both halves in 1D, and the constriction of the copper from conformal mapping.
+    const narrow = await example('spreading'), wide = structuredClone(narrow), r = TE.runModel(narrow); wide.electrical.sourceRange = [0, 1];
+    assert.equal((r.terminalVoltage * 1e3).toFixed(2), '1.11'); assert.equal(r.temperature[TE.probeNode(narrow, {x: .5, y: .5, z: .5})].toFixed(2), '299.99'); assert.equal(r.temperature[TE.probeNode(narrow, {x: 1, y: .5, z: .5})].toFixed(2), '300.53');
+    const I = .1, area = 1e-6, half = 1e-3, copper = TE.libraryCopper, Rc = half / (copper.sigma * area), Rb = half / (1e5 * area), Kc = copper.k * area / half, Kb = 1.5 * area / half, H = 1e4 * area, da = 2e-4 - copper.alpha,
+      A11 = Kc + Kb + da * I, A22 = H + Kb - 2e-4 * I, b1 = Kc * 300 + I * I * (Rc + Rb) / 2, b2 = H * 300 + I * I * Rb / 2, D = A11 * A22 - Kb * Kb, Tj = (b1 * A22 + Kb * b2) / D, Tx = (A11 * b2 + Kb * b1) / D;
+    assert.equal(Tj.toFixed(2), '299.99'); assert.equal(Tx.toFixed(2), '300.53');
+    close(r.terminalVoltage, I * (Rc + Rb) + 2e-4 * (Tx - Tj) + copper.alpha * (Tj - 300), 1e-3, 'terminal voltage');
+    const extra = scale => { const mesh = {nx: 12 * scale, ny: 8 * scale, nz: 1, lx: narrow.lx, ly: narrow.ly, depth: narrow.depth}; return TE.runModel(TE.remeshConfig(narrow, mesh)).terminalVoltage - TE.runModel(TE.remeshConfig(wide, mesh)).terminalVoltage; },
+      constriction = I * Math.log(1 / Math.sin(Math.PI / 4)) / (Math.PI * copper.sigma * narrow.depth), extras = [1, 2, 4].map(extra);
+    assert.equal((constriction * 1e6).toFixed(2), '0.19'); assert.deepEqual(extras.map(v => (v * 1e6).toFixed(2)), ['0.11', '0.15', '0.17']);
+    close(2 * extras[2] - extras[1], constriction, .02, 'constriction of the narrow contact, extrapolated');
   });
   // ---- Insulating layers, thin films, time steps, heat through the faces ----
   const libFile = name => JSON.parse(fs.readFileSync(path.join(root, 'lib', name + '.json'), 'utf8')).material,

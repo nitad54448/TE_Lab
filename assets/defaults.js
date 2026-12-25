@@ -58,7 +58,7 @@ globalThis.TE_DEFAULTS = {
     "interface.view3d": "azimuth and elevation: first direction, in degrees. thinnestSide: a dimension smaller than this fraction of the longest is drawn at that fraction. edgeOn: a face or a corner turned by less than this counts as seen edge-on. probeOffset: a probe is hidden when this small step toward the viewer enters the block (fraction of the dimensions).",
     "display.phaseMap": "A phase is drawn only where the amplitude exceeds these values (SI units).",
     "model": "The startup example. layersAlongX: material index and number of cells, from \u2212X to +X.",
-    "fallbackMaterials": "Copies of files of lib/. The startup, Joule-heating, narrow-contact and Hall, p-Ge examples always use them, the others only when a file is missing or unsuitable. The regression suite compares them with lib/."
+    "fallbackMaterials": "Copies of files of lib/. The startup, Joule-heating, narrow-contact, constriction and Hall, p-Ge examples always use them, the others only when a file is missing or unsuitable. The regression suite compares them with lib/."
   },
   "physics": {
     "referenceTemperature": 300,
@@ -586,6 +586,21 @@ globalThis.TE_DEFAULTS = {
       "righiLeduc": 4.73e-05,
       "magnetoresistance": 0.00134,
       "color": "#b07a96"
+    },
+    "Ge_n_1e15.json": {
+      "name": "Ge n-type, 1e15 cm-3",
+      "rho": 5323,
+      "Cp": 310,
+      "k": 58,
+      "sigma": 62.175,
+      "beta": 0.00553,
+      "alpha": -0.00102,
+      "alphaSlope": 2e-07,
+      "hall": -0.006242,
+      "nernst": 1.97e-05,
+      "righiLeduc": -2.18e-06,
+      "magnetoresistance": 0.0571,
+      "color": "#9fc18e"
     },
     "Bi2Te3.json": {
       "name": "Bi2Te3 (p-type)",

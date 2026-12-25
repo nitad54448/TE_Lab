@@ -750,14 +750,15 @@
     return {nx, ny, lx: 5e-3, ly: 3.4e-3, map, contact: [strap / ny, legBottom / ny]};
   };
   // Library materials used by the examples (files of lib/). Each entry has a
-  // role check and a built-in copy that mirrors the library file. The module, couple, RC and film examples
-  // read the files and use a copy only when a file is missing, invalid or unsuitable (legs need the right
-  // Seebeck sign, copper must conduct, plates and gaps must insulate); the other examples with a library
-  // material always use the copy.
+  // role check and a built-in copy that mirrors the library file. The module, couple, RC, film, Peltier-leg
+  // and planar Hall examples read the files and use a copy only when a file is missing, invalid or unsuitable
+  // (legs need the right Seebeck sign, copper must conduct, plates and gaps must insulate); the other examples
+  // with a library material always use the copy.
   const COPIES = TE.defaults.fallbackMaterials, {conductorMinimum, insulatorMaximum} = TE.defaults.materialRoles,
     insulates = m => m.sigma < insulatorMaximum;
   app.libraryCopies = Object.fromEntries(Object.entries({
     'Ge_p_reference.json': m => m.sigma > 0 && m.hall > 0, // also the material of the Hall, p-Ge example
+    'Ge_n_1e15.json': m => m.hall < 0 && m.magnetoresistance > 0, // the planar Hall effect needs a magnetoresistance
     'Bi2Te3.json': m => m.alpha > 0,
     'Bi2Te3_n_type.json': m => m.alpha < 0,
     'Copper.json': m => m.sigma > conductorMinimum, // TE.libraryCopper, shared with the startup and Joule examples
@@ -871,6 +872,93 @@
       thermal: {left: flux(), right: flux(), bottom: flux(), top: flux(), back: {kind: 'temperature', value: {bias: 300, amplitude: 0, phase: 0}, h: 0}, front: flux()},
       electrical: {kind: 'current', value: {bias: .5, amplitude: 0, phase: 0}, sourceSide: 'front', sinkSide: 'back', sourceRange: [...pad], sourceRange2: [...pad], sinkRange: [0, 1], sinkRange2: [0, 1]},
       sweep: {enabled: false}
+    };
+  };
+  // Benchmarks: volumes whose result is known, from an exact solution or from a published calculation. The regression
+  // suite compares each of them with its reference; README lists the references.
+  const insulatedFaces = given => ({...Object.fromEntries(TE.sides.map(side => [side, {kind: 'flux', value: {bias: 0, amplitude: 0, phase: 0}, h: 0}])), ...given}),
+    heldAt = kelvin => ({kind: 'temperature', value: {bias: kelvin, amplitude: 0, phase: 0}, h: 0}),
+    // Constant excitation between two whole faces.
+    betweenFaces = (kind, bias, sourceSide, sinkSide) => ({kind, value: {bias, amplitude: 0, phase: 0}, sourceSide, sinkSide,
+      sourceRange: [0, 1], sourceRange2: [0, 1], sinkRange: [0, 1], sinkRange2: [0, 1]});
+  // Peltier leg of Jaegle (2008), also the Thermoelectric Leg model of COMSOL. Cells of 0.25 × 0.25 × 0.1 mm.
+  app.peltierLegConfig = async function peltierLegConfig() {
+    const {materials, source} = await app.loadLibraryMaterials(['Copper.json', 'Bi2Te3.json']),
+      n = 4, cap = 1, leg = 58, nz = leg + 2 * cap;
+    return {
+      ...TE.defaultModel(),
+      description: 'Benchmark, Peltier leg: example 1 of M. Jaegle (COMSOL Conference 2008), also the verification model “Thermoelectric Leg” of COMSOL. ' +
+        'A p-type Bi2Te3 leg, 1 mm × 1 mm × 5.8 mm, between two copper contacts 0.1 mm thick carries 0.7 A DC from the +Z face to the −Z face. The −Z face is held at 0 °C (273.15 K) and 0 V, all other faces are insulated. ' +
+        'Published: 212.26 K at the cold end, 60.9 K below the base, and 49.1 mV. TE_Lab: 212.26 K and 49.09 mV. ' +
+        'The geometry is 3D but the fields vary along z only, so the balance of a leg applies: α·Tc·I = I²R/2 + (273.15 K − Tc)/R_th gives 212.26 K too. ' +
+        'The copper is that of the library, not that of the paper; it changes the cold end by less than 0.01 K. ' +
+        'Try: a heat load of 10 mW, a flux of −10000 W/m² on +Z (the cold end rises to 236.3 K, with 44.3 mV); 0.8 A, the optimum current (211.6 K); 0.85 A (warmer again, because Joule heat wins). ' +
+        'Material properties ' + source + '.',
+      mode: 'steady', nx: n, ny: n, nz, lx: 1e-3, ly: 1e-3, depth: nz * 1e-4,
+      materials,
+      materialMap: Array.from({length: nz}, (_, k) => Array(n * n).fill(k < cap || k >= cap + leg ? 0 : 1)).flat(),
+      thermal: insulatedFaces({back: heldAt(273.15)}),
+      electrical: betweenFaces('current', .7, 'front', 'back')
+    };
+  };
+  // Electrical constriction: two metal blocks joined by a square neck through a wall of air. Cells of 0.1 mm.
+  app.constrictionConfig = function constrictionConfig() {
+    const nx = 30, n = 20, wall = 2, neck = 4,
+      within = (i, cells, width) => Math.abs(i + .5 - cells / 2) < width / 2;
+    return {
+      ...TE.defaultModel(),
+      description: 'Benchmark, electrical constriction (F. Kohlrausch 1900; the theory of electric contacts): 0.1 V DC across two metal blocks (σ = 10⁶ S/m, k = 20 W/(m K)), each 1.4 mm × 2 mm × 2 mm, ' +
+        'which touch only through a neck 0.4 mm × 0.4 mm wide and 0.2 mm long in a wall of air. The −X and +X faces are held at 300 K, the other faces are insulated. ' +
+        'When both ends have one temperature and no heat leaves elsewhere, the largest temperature rise depends on the voltage alone, not on the shape of the conductor: ΔT = σU²/(8k) = 62.5 K, in the middle of the neck. ' +
+        'TE_Lab: 62.47 K; the air conducts a little heat past the neck, which takes 0.03 K. ' +
+        'Try: a wider neck of 0.8 mm × 0.8 mm (the current rises from 30 A to 67 A, but ΔT stays 62.49 K); the wall painted with metal (a plain bar: 133 A and 62.50 K); ' +
+        'β = 0.01 K⁻¹, for which the rule reads ΔT + β·ΔT²/2 = σU²/(8k) and gives 50 K (computed 49.98 K). The current does depend on the mesh, because its density is singular at the edges of the neck: 28.5 A with cells half as large.',
+      mode: 'steady', nx, ny: n, nz: n, lx: nx * 1e-4, ly: n * 1e-4, depth: n * 1e-4,
+      materials: [{name: 'Metal (illustrative)', rho: 8000, Cp: 500, k: 20, sigma: 1e6, beta: 0, alpha: 0, alphaSlope: 0, color: '#73d8d0'}, {...COPIES['Air.json']}],
+      materialMap: Array.from({length: nx * n * n}, (_, cell) => {
+        const i = cell % nx, j = Math.floor(cell / nx) % n, k = Math.floor(cell / (nx * n));
+        return within(i, nx, wall) && !(within(j, n, neck) && within(k, n, neck)) ? 1 : 0;
+      }),
+      thermal: insulatedFaces({left: heldAt(300), right: heldAt(300)}),
+      electrical: betweenFaces('voltage', .1, 'left', 'right')
+    };
+  };
+  // Cube with uniform Joule heat and all six faces at one temperature: an exact series.
+  app.cubeConfig = function cubeConfig() {
+    const n = 20;
+    return {
+      ...TE.defaultModel(),
+      description: 'Benchmark, Joule-heated cube: 10 A DC flows from the −X face to the +X face of a 1 mm cube (σ = 10⁵ S/m, k = 2 W/(m K)) whose six faces are held at 300 K. ' +
+        'The Joule heat is uniform, q = J²/σ = 10⁹ W/m³, and leaves in all three directions. The series solution of the heat equation (see H. S. Carslaw and J. C. Jaeger, Conduction of Heat in Solids) gives ' +
+        'ΔT = 0.05621·q·a²/k = 28.11 K at the center. TE_Lab: 28.00 K on this mesh of 20 × 20 × 20 cells (0.38 % low). ' +
+        'Try: the mesh. 10 cells per side give 27.69 K and 40 give 28.08 K: the error falls four times when the cells are halved, as it must with a second-order scheme, and extrapolation gives 28.11 K. ' +
+        'With the −Z and +Z faces insulated the cube becomes a long square bar, 0.07367·q·a²/k = 36.84 K (computed 36.76 K); with −Y and +Y insulated too, a plate, q·a²/(8k) = 62.5 K.',
+      mode: 'steady', nx: n, ny: n, nz: n, lx: 1e-3, ly: 1e-3, depth: 1e-3,
+      materials: [{name: 'Resistive material', rho: 2000, Cp: 500, k: 2, sigma: 1e5, beta: 0, alpha: 0, alphaSlope: 0, color: '#73d8d0'}],
+      materialMap: Array(n ** 3).fill(0),
+      thermal: Object.fromEntries(TE.sides.map(side => [side, heldAt(300)])),
+      electrical: betweenFaces('current', 10, 'left', 'right')
+    };
+  };
+  // Planar Hall effect: a field in the plane of the bar, at 45° to the current. Only a volume accepts such a field.
+  app.planarHallConfig = async function planarHallConfig() {
+    const {materials, source} = await app.loadLibraryMaterials(['Ge_n_1e15.json']),
+      nx = 40, n = 8, component = .5 * Math.SQRT1_2;
+    return {
+      ...TE.defaultModel(),
+      description: 'Benchmark, planar Hall effect (C. Goldberg and R. E. Davis 1954): 1 mA DC along an 8 mm × 1 mm × 1 mm bar of n-type germanium in a field of 0.5 T that lies in the xy plane, at 45° to the current (Bx = By = 0.354 T, Bz = 0). ' +
+        'Magnetoresistance raises the resistivity across the field but not along it, so the electric field turns away from the current, and a voltage appears in the plane of B and I: ' +
+        'V(P+) − V(P−) = −ρ·m·Bx·By·I/Lz = −114.8 µV between the −Y and +Y faces, shown as the Hall voltage. TE_Lab: −114.8 µV. ' +
+        'The ordinary Hall voltage appears across the thickness: V(+Z) − V(−Z) = R_H·By·I/Ly = −2.207 mV. ' +
+        'Try: reverse both components (the planar voltage keeps its sign, the ordinary one changes it); reverse By alone (both change sign); the whole field along x or along y (no planar voltage); probes at the middle of +Z and −Z, to read the ordinary Hall voltage. ' +
+        'The model is isotropic; in real germanium the effect depends on the direction of the current in the crystal. Material properties ' + source + '.',
+      mode: 'steady', nx, ny: n, nz: n, lx: 8e-3, ly: 1e-3, depth: 1e-3,
+      magneticFieldX: component, magneticFieldY: component, magneticField: 0,
+      hallProbes: {plus: {x: .5, y: 0, z: .5}, minus: {x: .5, y: 1, z: .5}},
+      materials,
+      materialMap: Array(nx * n * n).fill(0),
+      thermal: insulatedFaces({left: heldAt(300), right: heldAt(300)}),
+      electrical: betweenFaces('current', 1e-3, 'left', 'right')
     };
   };
   // RC example: a thermoelectric element whose impedance is a resistor R0 in series with R_TE ∥ C_TE.
@@ -1006,8 +1094,8 @@
       p = app.$('preset').value,
       presetLabel = app.$('preset').selectedOptions?.[0]?.textContent ?? p,
       applyPresetBode = name => {
-        // The pad example is about the current under the front face: show the sections across the thickness.
-        for (const id of ['geometryPlane', 'resultPlane']) app.$(id).value = name === 'pad' ? 'xz' : 'xy';
+        // The current of the pad and of the Peltier leg runs across the thickness: show the sections along it.
+        for (const id of ['geometryPlane', 'resultPlane']) app.$(id).value = ['pad', 'peltier-leg'].includes(name) ? 'xz' : 'xy';
         app.centerSection();
         app.drawGeometry();
         app.$('bodeQuantity').value = name === 'rc' ? 'impedance' : 'terminalVoltage';
@@ -1029,7 +1117,8 @@
         app.notice(`Example loaded: ${presetLabel}. Run it to compute its response.`);
         app.history?.('Load', 'Example: ' + presetLabel);
       },
-      build = {dc: app.jouleContactsConfig, module: app.moduleConfig, rc: app.rcConfig, 'hall-pge': app.hallPGeConfig, film: app.filmConfig, couple: app.coupleConfig, pad: app.padConfig}[p];
+      build = {dc: app.jouleContactsConfig, module: app.moduleConfig, rc: app.rcConfig, 'hall-pge': app.hallPGeConfig, film: app.filmConfig, couple: app.coupleConfig, pad: app.padConfig,
+        'peltier-leg': app.peltierLegConfig, constriction: app.constrictionConfig, cube: app.cubeConfig, 'planar-hall': app.planarHallConfig}[p];
     if (build) {
       try {
         const config = TE.completeModel(await build());
@@ -1056,12 +1145,16 @@
     if (p !== 'layers') c.description = {
       spreading: 'Current spreading: 0.1 A DC enters through the middle half of the −X face of a 2 mm by 1 mm sample, with copper on the −X side and BiTe on the +X side. ' +
         'The −X face is held at 300 K, the +X face exchanges heat with a 300 K environment by convection, and the −Y and +Y faces are insulated. ' +
+        'Expected: 1.11 mV, made of 1.00 mV across the resistance of the BiTe and 0.11 mV of Seebeck voltage, because Peltier heat warms the +X face to 300.53 K and cools the junction to 299.99 K (a 1D balance gives 1.109 mV and the same temperatures). ' +
+        'The narrow contact itself adds only I·ln[1/sin(π/4)]/(π·σ·t) = 0.19 µV in the copper, σ and t being its conductivity and thickness (0.11 µV on this coarse mesh, 0.17 µV on 48 × 32 cells): copper hides a constriction that would matter in BiTe. ' +
         'Inspect the potential map and current arrows to see how current spreads from the narrow contact, and the temperature map for Joule and thermoelectric effects.',
       joule: 'Homogeneous Joule heating: a zero-bias sinusoidal current of 1 A peak flows through a 1 mm by 1 mm resistive sample with constant electrical conductivity and zero Seebeck coefficient. ' +
         'The −X and +X faces are held at 300 K and the −Y and +Y faces are insulated. Since heating is proportional to current squared, the temperature has a DC rise and a 2ω response. ' +
+        'Expected at the middle, with the mean heat q = J²/(2σ) = 5·10⁶ W/m³: a DC rise of q·L²/(8k) = 0.3125 K and a 2ω amplitude of |q/(i2ωρCp)·[1 − 1/cosh(κL/2)]| = 0.192 K, κ² = i2ωρCp/k, at a phase of −54° (computed 0.3125 K, 0.191 K and −54°). At low frequency the 2ω amplitude would equal the DC rise. ' +
         'Compare the DC and 2ω temperature maps and change the excitation frequency to explore thermal inertia.',
       nonlinear: 'Nonlinear resistance: a zero-bias sinusoidal current of 0.2 A peak flows through a 1 mm by 1 mm resistive sample whose resistivity increases with temperature (β = 0.01 K⁻¹). ' +
-        'The −X and +X faces are held at 300 K and the −Y and +Y faces are insulated. Joule heating modulates the resistance at 2ω, mixing with the 1ω current to generate a 3ω terminal voltage. ' +
+        'The −X and +X faces are held at 300 K and the −Y and +Y faces are insulated. Joule heating modulates the resistance at 2ω, mixing with the 1ω current to generate a 3ω terminal voltage, the signal of the 3ω method for wires (L. Lu, W. Yi and D. L. Zhang 2001). ' +
+        'Expected: V3ω = I·R·β·θ/2 = 51.6 nV, where θ = 5.16 mK is the 2ω temperature amplitude averaged over the length, next to 2 mV at 1ω (computed 51.0 nV on this mesh, 51.5 nV with 48 elements along x). ' +
         'Inspect the terminal harmonics and vary the current or frequency. This example uses 256 time steps per period to better resolve 3ω.',
       seebeck: 'Open-circuit Seebeck voltage: a homogeneous 1 mm by 1 mm thermoelectric sample has its −X face held at 300 K and its +X face at 350 K, with insulated −Y and +Y faces. ' +
         'No terminal current flows. The Seebeck coefficient is 200 µV/K, giving a source-minus-sink voltage of 10 mV for this 50 K temperature difference with ideal zero-Seebeck leads. ' +
